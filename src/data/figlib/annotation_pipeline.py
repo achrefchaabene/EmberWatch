@@ -1,4 +1,4 @@
-﻿"""Pipeline de recuperation des annotations officielles FIgLib."""
+"""Pipeline de recuperation des annotations officielles FIgLib."""
 
 from io import StringIO
 from pathlib import PurePosixPath
@@ -313,6 +313,7 @@ def save_csv_atomic(
 def run_annotation_pipeline(
     manifest_path,
     output_dir,
+    verify_xml: bool = False,
 ) -> dict:
     """Executer la recuperation, la fusion et les exports."""
 
@@ -363,8 +364,25 @@ def run_annotation_pipeline(
         )
     ]
 
-    # Ne pas attribuer une classe XML non verifiee.
-    annotations["official_class"] = "unknown"
+    # Activer la validation XML uniquement sur demande.
+    if verify_xml:
+
+        from src.data.figlib.xml_annotations import (
+            validate_csv_xml_consistency,
+        )
+
+        with requests.Session() as session:
+
+            annotations = validate_csv_xml_consistency(
+                annotations=annotations,
+                session=session,
+                manifest=manifest,
+            )
+
+    else:
+
+        # Ne pas attribuer une classe XML non verifiee.
+        annotations["official_class"] = "unknown"
 
     # Enrichir le manifest local.
     enriched = merge_annotations_with_manifest(
@@ -399,6 +417,30 @@ def run_annotation_pipeline(
             enriched["smoke_present"].isna().sum()
         ),
     }
+
+    # Ajouter les statistiques de validation XML.
+    if verify_xml:
+
+        summary["xml_verified_boxes"] = int(
+            annotations["xml_verified"].sum()
+        )
+
+        summary["xml_verified_images"] = len(
+            annotations[keys].drop_duplicates()
+        )
+
+        summary["local_dimensions_verified"] = len(
+            annotations.loc[
+                annotations["local_dimensions_verified"],
+                keys,
+            ].drop_duplicates()
+        )
+
+        summary["official_classes"] = (
+            annotations["official_class"]
+            .value_counts()
+            .to_dict()
+        )
 
     print("=== AUTOMATED ANNOTATION PIPELINE ===")
 
@@ -439,11 +481,18 @@ def main():
         help="Directory for generated annotation files",
     )
 
+    parser.add_argument(
+        "--verify-xml",
+        action="store_true",
+        help="Validate official CSV/XML consistency",
+    )
+
     args = parser.parse_args()
 
     run_annotation_pipeline(
         manifest_path=args.manifest,
         output_dir=args.output_dir,
+        verify_xml=args.verify_xml,
     )
 
 

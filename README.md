@@ -166,3 +166,63 @@ python -m unittest tests.test_archive_downloader tests.test_download_report test
 
 The annotation pipeline does not download image archives.
 Generated datasets remain excluded from Git.
+
+### Validation automatique CSV/XML
+
+Le pipeline FIgLib propose un mode de validation des
+annotations officielles CSV et Pascal VOC XML.
+
+Commande :
+
+```bash
+python -m src.data.figlib.annotation_pipeline --verify-xml --output-dir data/processed/figlib/xml_verified
+```
+
+#### Fonctionnalites
+
+- Lecture et validation des annotations XML officielles.
+- Comparaison exacte des bounding boxes CSV/XML.
+- Verification des identifiants de sequence et des images.
+- Extraction des classes officielles sans conversion.
+- Verification des dimensions disponibles dans le manifest local.
+- Calcul SHA-256 du contenu XML recu.
+- Refus des redirections HTTP pour les fichiers XML.
+- Limitation des documents XML a 1 Mio.
+- Temporisation de 0,5 seconde entre les requetes XML.
+- Protection des exports existants contre l'ecrasement.
+
+#### Resultats de validation
+
+| Indicateur | Resultat |
+|---|---:|
+| Sequences annotees | 9 |
+| Bounding boxes verifiees | 309 |
+| Images avec XML valide | 309 |
+| Classe officielle fire | 309 |
+| Images locales | 162 |
+| Images locales annotees | 41 |
+| Images locales non annotees | 121 |
+| Dimensions locales comparees | 41 |
+| Labels de fumee inconnus | 162 |
+| Tests unitaires XML | 20/20 |
+| Regression globale | 83/83 |
+
+#### Fichiers generes
+
+- data/processed/figlib/xml_verified/official_annotations_auto.csv
+- data/processed/figlib/xml_verified/dataset_manifest_annotated_auto.csv
+
+#### Limites
+
+- La classe fire ne constitue pas automatiquement un label smoke.
+- Une image non annotee ne constitue pas un exemple negatif.
+- Les dimensions de 268 images absentes localement ne sont pas
+  comparees aux fichiers JPEG.
+- La validation porte sur les XML correspondant aux annotations CSV.
+- La convention exacte des coordonnees reste a confirmer.
+- Les empreintes SHA-256 assurent la tracabilite du contenu recu,
+  mais ne constituent pas des signatures officielles.
+- Le test specifique de la limite de taille pendant le streaming
+  reste a ajouter.
+- Le telechargement complet reste bloque par la securite disque.
+- Les identifiants d'incendie et les splits definitifs restent a etablir.
