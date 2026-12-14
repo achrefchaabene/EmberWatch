@@ -76,9 +76,12 @@ Environment variables: `EMBERWATCH_DETECTOR_WEIGHTS`, `EMBERWATCH_DETECTOR_CONF`
 
 | Metric | MVP | Stretch | Result |
 |---|---|---|---|
-| Smoke mAP@0.5 (test) | ≥ 0.55 | ≥ 0.65 | _fill after Kaggle run_ |
-| Frame precision / recall on FIgLib test | reported | — | _Sprint 1, week 3_ |
-| Throughput GPU / CPU | reported | — | `artifacts/m2_metrics.json` |
+| Smoke mAP@0.5 (test, 4,403 images) | ≥ 0.55 | ≥ 0.65 | **0.844** (HPWREN towers 0.973, unseen D-Fire scenes 0.839) |
+| Frame precision / recall on FIgLib test | reported | — | _to do: FIgLib evaluation_ |
+| Throughput GPU (T4) | reported | — | 17.3 ms/frame, 104.6 ms/frame with SAHI |
+
+Details, curves, error analysis and limits: `docs/M2_DONNEES_ET_ENTRAINEMENT.md` §9 and
+`artifacts/m2_metrics.json`, `m2_training_curves.csv`, `m2_test_predictions.png`, `m2_error_analysis.png`.
 
 ## Licence note
 

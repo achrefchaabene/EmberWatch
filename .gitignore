@@ -19,3 +19,6 @@ runs/
 # Generated on Kaggle by the notebook (EDA-adjusted copy of m2_yolo.yaml)
 configs/m2_yolo_kaggle.yaml
 artifacts/eda*/
+
+# Local copy of the generated Kaggle config (same values as artifacts/m2_run_config.json)
+artifacts/m2_yolo_kaggle.yaml

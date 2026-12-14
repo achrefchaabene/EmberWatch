@@ -206,3 +206,79 @@ domaine cible à l'entraînement et un test inutilisable. **Corrections :**
    Un seuil trop bas coupe une même scène en plusieurs groupes (risque de fuite) : la cellule 6
    (quasi-doublons entre splits après préparation) sert de contrôle final.
 3. `split_report.json → per_source_splits` montre combien d'images HPWREN chaque split contient.
+
+## 9. Résultats du premier entraînement (Kaggle, 13–14 décembre 2026)
+
+**Entraînement** (`configs/m2_yolo.yaml`, GPU T4) : arrêt anticipé à l'epoch 84, meilleure epoch 64
+(~2,6 min par epoch). Validation : mAP50 0,843, mAP50-95 0,535, P 0,843, R 0,790, **F1 0,815**.
+
+**Test** (4 403 images jamais vues, `artifacts/m2_metrics.json`) :
+
+| Sous-ensemble | Images | mAP50 | mAP50-95 | Précision | Rappel |
+|---|---|---|---|---|---|
+| all | 4 403 | **0,844** | 0,527 | 0,828 | 0,806 |
+| dfire | 4 306 | 0,839 | 0,527 | 0,825 | 0,801 |
+| hpwren (caméras de tours) | 97 | **0,973** | 0,553 | 0,943 | 0,907 |
+| dfire_unseen_scenes | 3 340 | 0,839 | 0,535 | 0,835 | 0,791 |
+
+Objectifs CDC : MVP (≥ 0,55) ✅, stretch (≥ 0,65) ✅, domaine cible ✅.
+Vitesse (T4) : 17,3 ms par image sans tuilage, 104,6 ms avec SAHI.
+
+### 9.1 Lecture
+
+- **Test ≈ validation** (0,844 contre 0,843) : pas de sur-apprentissage de la validation.
+- **Scènes D-Fire jamais vues = même score** (0,839) : les 966 images de test dont l'empreinte dHash
+  est identique à une image d'entraînement ne gonflaient pas le résultat. Le critère est strict
+  (empreinte identique) : des scènes très proches peuvent rester.
+- **Courbes** (`artifacts/m2_training_curves.csv`) : les pertes de validation sont minimales vers
+  l'epoch 50–60 puis remontent légèrement, pendant que les pertes d'entraînement baissent encore →
+  début de sur-apprentissage, l'arrêt anticipé était justifié. Progresser demandera plus de données
+  du domaine cible, pas plus d'epochs.
+- **mAP50-95 ≈ 0,53** : la fumée est trouvée mais ses contours sont flous ; les boîtes ne collent
+  pas exactement aux annotations (attendu pour la fumée).
+- **Seuil de confiance** : la courbe F1 atteint 0,82 au seuil 0,379, avec un plateau large
+  (F1 ≥ 0,80 entre ~0,25 et ~0,55). Le point de fonctionnement final sera choisi avec M3/M4
+  sur la courbe rappel / fausses alertes par jour / délai de détection (CDC P2).
+- **Matrice de confusion** : 96 % des fumées de validation détectées au seuil de la matrice. Avec une
+  seule classe, la colonne « background » normalisée vaut toujours 1 et ne renseigne pas sur le
+  nombre de fausses alertes. Ultralytics renomme la classe unique « item » (`single_cls=True`).
+
+### 9.2 Contrôle visuel et analyse d'erreurs
+
+`artifacts/m2_test_predictions.png` (cellule 10) et `artifacts/m2_error_analysis.png` (cellule 10b :
+vérité en vert, prédiction en orange, échantillon tiré avec une graine fixe).
+
+- Tours HPWREN : panaches minuscules à l'horizon, dont un à contre-jour, tous détectés (0,6–0,87).
+- D-Fire avec fumée : 4 fumées sur 4 détectées.
+- D-Fire sans fumée : nuages cumulus au-dessus d'une ville, nuages de nuit éclairés par la lune,
+  ciel strié — aucune alerte. Même chose sur trois images de caméras fixes sans fumée (petit nuage bas
+  près d'une antenne vérifié comme négatif dans l'annotation).
+- Annotation douteuse : `WEB11713` encadre un coucher de soleil comme fumée ; le modèle reproduit
+  l'annotation. Les annotations D-Fire sont hétérogènes, ce qui limite le mAP50-95.
+
+### 9.3 Erreurs de code trouvées pendant l'évaluation (et corrigées)
+
+1. **Chemin des poids** : Ultralytics ≥ 8.4 range un projet relatif sous `runs/detect/`. Le dossier du
+   run est maintenant absolu (`train.py`) et la cellule 8b retrouve les poids d'une version attachée.
+2. **Mauvaises annotations au test** : les images traitées sont des liens symboliques vers les données
+   brutes ; `Path.resolve()` envoyait Ultralytics vers les annotations **brutes** de D-Fire
+   (fumée **et** feu : 5 283 boîtes au lieu de 2 408). D-Fire semblait à 0,39. `evaluate.py` garde
+   désormais le chemin du lien et refuse toute image hors du dataset traité.
+3. **Aucune détection dans `SmokeDetector`** : le filtre gardait le nom de classe « smoke », or le
+   modèle à une classe l'appelle « item ». Toutes les détections de l'API étaient jetées alors que le
+   mAP était bon (l'évaluation appelle Ultralytics directement). `is_smoke()` garde toutes les boîtes
+   d'un modèle à une classe.
+
+Leçon : un bon mAP ne prouve pas que le chemin de production fonctionne ; le contrôle visuel
+avec le code de l'API fait partie de l'évaluation.
+
+### 9.4 Limites et suite
+
+- HPWREN : 97 images seulement, toutes avec fumée → les fausses alertes sur des tours **sans** fumée
+  ne sont pas mesurées.
+- Critère CDC encore ouvert : **précision / rappel image par image sur le test FIgLib**. FIgLib donne
+  aussi les images avant ignition, c'est-à-dire des négatifs pris par de vraies tours (M3, M4).
+- Proposition à valider avec l'encadrant (changement de données) : ajouter **Pyro-SDIS**
+  (Pyronear, ~33 600 images de caméras de tours en France, ~28 100 avec fumée, format YOLO,
+  Apache-2.0) pour un M2 v2 et un second test du domaine des tours, plus proche du climat
+  méditerranéen que la Californie.
