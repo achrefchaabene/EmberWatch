@@ -85,3 +85,84 @@ Open `http://127.0.0.1:8000/` for the built-in visual forecast dashboard.
 
 The Kaggle records have no geographic coordinates. The real Tunisia training
 pipeline and the first data-acquisition command are in [the Tunisia pipeline guide](docs/TUNISIA_PIPELINE.md).
+
+## Automated FIgLib Annotation Pipeline
+
+The annotation pipeline automates official CSV discovery,
+annotation parsing, provenance tracking, manifest enrichment
+and protected CSV exports.
+
+### Usage
+
+From the repository root:
+
+```bash
+python -m src.data.figlib.annotation_pipeline
+```
+
+Custom input and output paths:
+
+```bash
+python -m src.data.figlib.annotation_pipeline --manifest data/processed/figlib/dataset_manifest.csv --output-dir data/processed/figlib
+```
+
+### Generated files
+
+- `official_annotations_auto.csv`: one row per bounding box,
+  with source URLs and local image availability.
+- `dataset_manifest_annotated_auto.csv`: one row per image,
+  with bounding box counts and annotation status.
+
+Existing files are not overwritten. Use a new output
+directory when regenerating the exports.
+
+### Data validation
+
+The pipeline checks:
+
+- Official annotation URL structure.
+- CSV format and bounding box geometry.
+- Duplicate images and duplicate bounding boxes.
+- Bounding box coordinates against local image dimensions.
+- Preservation of the original manifest.
+- Multiple bounding boxes per image.
+- Unknown smoke labels without automatic assumptions.
+- Atomic publication of individual CSV files.
+
+### Real data validation results
+
+| Metric | Result |
+|---|---:|
+| Official annotation sequences | 9 |
+| Official bounding boxes | 309 |
+| Local images | 162 |
+| Annotated local images | 41 |
+| Unannotated local images | 121 |
+| Unknown smoke labels | 162 |
+| New automated tests | 15/15 |
+| Combined regression tests | 63/63 |
+
+### Regression tests
+
+```bash
+python -m unittest tests.test_archive_downloader tests.test_download_report tests.test_batch_download tests.test_annotations tests.test_annotation_pipeline -v
+```
+
+### Current limitations
+
+- Automated XML consistency validation is not implemented yet.
+- The official class remains unknown in automated exports.
+- Previous manual XML validation identified the class `fire`,
+  which must not automatically be interpreted as `smoke`.
+- Unannotated images are not confirmed negative samples.
+- HTTP redirect validation requires additional hardening.
+- Individual CSV exports are atomic, but the two files
+  are not published as a single transaction.
+- Atomic publication requires hard-link filesystem support.
+- Fire event identification and final leakage-free splits
+  remain pending.
+- Full dataset acquisition remains blocked by insufficient
+  system drive space on the current development machine.
+
+The annotation pipeline does not download image archives.
+Generated datasets remain excluded from Git.
