@@ -10,3 +10,10 @@ uvicorn
 cdsapi
 xarray
 netCDF4
+
+# FIgLib data ingestion - Role B
+pandas
+Pillow
+requests
+beautifulsoup4
+tqdm

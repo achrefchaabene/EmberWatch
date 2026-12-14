@@ -1,0 +1,6 @@
+# FIgLib - Python 3.11.9
+pandas==3.1.1
+Pillow==13.0.0
+requests==2.34.2
+beautifulsoup4==4.15.0
+tqdm==4.70.1
