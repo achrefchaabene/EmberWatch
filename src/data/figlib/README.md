@@ -226,3 +226,97 @@ de test, mais le split final FIgLib reste a construire.
   fiables de presence ou absence de fumee.
 
 Le module M1 est en cours de finalisation.
+## Official FIgLib annotations
+
+### Official sources
+
+- Dataset: https://www.hpwren.ucsd.edu/FIgLib/
+- CSV: https://cdn.hpwren.ucsd.edu/HPWREN-FIgLib-Data/Miscellaneous/Labels/HPWREN-BB/CSV/index.html
+- VOC XML: https://cdn.hpwren.ucsd.edu/HPWREN-FIgLib-Data/Miscellaneous/Labels/HPWREN-BB/VOC/index.html
+
+### Annotation loader
+
+The `annotations.py` module provides `parse_annotation_csv`
+to normalize official bounding-box annotations.
+
+Validation includes:
+
+- Expected CSV columns.
+- Sequence identifiers and image filenames.
+- Missing and invalid coordinates.
+- Bounding-box geometry.
+- Duplicate annotations.
+- Deterministic temporal sorting.
+
+### Validation results
+
+- 9 official CSV files.
+- 309 distinct annotated images.
+- 309 matching VOC XML files.
+- 309 bounding boxes with consistent CSV/XML coordinates.
+- Official object class: `fire`.
+- 41 bounding boxes checked against local image dimensions.
+- Zero errors during the CSV/XML consistency audit.
+- 12 annotation unit tests passed.
+- 48 cumulative tests across the four automated test suites.
+
+XML URLs containing a literal plus sign must encode it
+as `%2B` to avoid the observed HTTP 403 response.
+
+### Local generated datasets
+
+Files are stored under `data/processed/figlib/`.
+
+| File | Content |
+|---|---|
+| dataset_manifest.csv | 162 local images |
+| official_annotations.csv | 309 official bounding boxes |
+| dataset_manifest_annotated.csv | 162 images with annotation metadata |
+
+The enriched manifest preserves all original image metadata
+and adds bounding-box coordinates, source URLs, official
+class, annotation status and smoke-label fields.
+
+Local annotation distribution:
+
+- 41 images with official bounding boxes.
+- 121 images without official bounding boxes.
+- 162 unknown smoke-presence labels.
+- Zero duplicate image identifiers.
+
+### Scientific limitations
+
+The official class `fire` is preserved without automatically
+mapping it to `smoke`.
+
+Missing bounding boxes do not establish smoke absence.
+Temporal offsets are not verified smoke-presence labels.
+
+The remaining 268 annotated images are not available locally.
+Their coordinates were checked against XML-declared dimensions,
+not against actual local image files.
+
+The normalized export relies on the preceding XML audit.
+Source immutability between audit and export was not verified.
+
+The audit, export and manifest integration were executed
+as standalone scripts. Reusable pipeline integration remains
+to be implemented.
+
+Full dataset acquisition remains blocked by insufficient
+system-drive free space.
+
+Fire identifiers and final leakage-free dataset splits
+remain pending.
+
+Generated datasets are excluded from Git.
+Dataset redistribution rights require further verification.
+
+Source attribution: HPWREN, University of California San Diego.
+https://www.hpwren.ucsd.edu/
+
+### Annotation tests
+
+```bash
+python -m unittest tests.test_annotations -v
+```
