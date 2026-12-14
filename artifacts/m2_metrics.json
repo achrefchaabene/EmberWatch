@@ -1,0 +1,54 @@
+{
+  "weights": "/kaggle/input/notebooks/mouhibsouri/emberwatch-m2-yolo-smoke/EmberWatch/runs/detect/runs/m2/yolo_smoke/weights/best.pt",
+  "dataset": "/kaggle/working/m2_smoke/data.yaml",
+  "split": "test",
+  "test": {
+    "all": {
+      "images": 4403,
+      "map50": 0.8441,
+      "map50_95": 0.5272,
+      "precision": 0.8284,
+      "recall": 0.8059
+    },
+    "dfire": {
+      "images": 4306,
+      "map50": 0.8393,
+      "map50_95": 0.5265,
+      "precision": 0.8248,
+      "recall": 0.8014
+    },
+    "hpwren": {
+      "images": 97,
+      "map50": 0.9728,
+      "map50_95": 0.5533,
+      "precision": 0.9425,
+      "recall": 0.9072
+    },
+    "dfire_unseen_scenes": {
+      "images": 3340,
+      "map50": 0.8391,
+      "map50_95": 0.5353,
+      "precision": 0.8346,
+      "recall": 0.7913
+    }
+  },
+  "meets_mvp": true,
+  "meets_stretch": true,
+  "target_domain_meets_mvp": true,
+  "throughput": [
+    {
+      "tiling": false,
+      "frames": 20,
+      "ms_per_frame": 17.3
+    },
+    {
+      "tiling": true,
+      "frames": 20,
+      "ms_per_frame": 104.6
+    }
+  ],
+  "hardware": {
+    "device": "0",
+    "machine": "x86_64"
+  }
+}
