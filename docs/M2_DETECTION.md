@@ -104,6 +104,16 @@ recorded metrics are preserved and are not presented as new diagnostic scores.
 Details, curves, error analysis and limits: `docs/M2_DONNEES_ET_ENTRAINEMENT.md` §9 and
 `artifacts/m2_metrics.json`, `m2_training_curves.csv`, `m2_test_predictions.png`, `m2_error_analysis.png`.
 
+### FIgLib frame-level evaluation (CDC M2 criterion)
+
+`notebooks/03_m2_figlib_eval_kaggle.ipynb` runs `python -m src.detection.figlib_eval` on FIgLib 2024-2026
+(152 sequences, 12,402 frames; the HPWREN training boxes date from 2020, so these fires are unseen).
+A frame is labelled from the offset in its name (before first visible smoke = no smoke). The detector runs
+once with a low confidence floor; the best score of every frame is saved in `figlib_frames_<mode>.csv`, so
+any threshold can be evaluated later without a GPU. Reported per threshold: frame precision / recall / F1,
+false-positive rate before ignition, share of sequences detected, median time-to-detection, share of
+sequences with a false alarm. Run with SAHI tiling and with `--no-tiling` to measure what tiling brings.
+
 ## Licence note
 
 Ultralytics YOLO is AGPL-3.0. Fine for this academic project; a commercial reuse by
