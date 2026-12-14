@@ -57,6 +57,9 @@ def train(data: Path, cfg: dict, project: Path, name: str) -> Path:
     augmentations = build_albumentations(cfg.pop("albumentations", None))
     yolo = YOLO(model_name)
     extra = {"augmentations": augmentations} if augmentations else {}
+    # Absolute path on purpose: Ultralytics >= 8.4 puts a RELATIVE project under its own
+    # runs/<task>/ folder (runs/detect/runs/m2/...), so best.pt would not be where we expect it.
+    project = Path(project).resolve()
     yolo.train(data=str(data), project=str(project), name=name, exist_ok=True, plots=True, **cfg, **extra)
 
     run_dir = Path(yolo.trainer.save_dir)
