@@ -14,6 +14,18 @@ import numpy as np
 
 from src.detection.contract import Detection
 
+SMOKE_NAME = "smoke"
+
+
+def is_smoke(category_name: str, n_classes: int) -> bool:
+    """Keep a prediction if it is smoke.
+
+    A single-class model (trained with single_cls=True) only predicts smoke, but
+    Ultralytics renames its only class to "item", so the name cannot be trusted there.
+    A multi-class model (e.g. smoke + fire) is filtered by name.
+    """
+    return n_classes == 1 or category_name.lower() == SMOKE_NAME
+
 
 class SmokeDetector:
     """Load YOLO weights once, then detect smoke on full frames."""
@@ -42,6 +54,8 @@ class SmokeDetector:
             confidence_threshold=conf,
             device=device,
         )
+        # {class id: name} read from the weights; 1 entry for our smoke-only model
+        self.n_classes = len(getattr(self._model, "category_mapping", None) or {}) or 1
 
     def predict(self, image: np.ndarray) -> list[Detection]:
         """Detect smoke on one RGB frame (H x W x 3, uint8). Boxes are in frame pixels."""
@@ -67,7 +81,7 @@ class SmokeDetector:
 
         detections = []
         for pred in result.object_prediction_list:
-            if pred.category.name.lower() != "smoke":
+            if not is_smoke(pred.category.name, self.n_classes):
                 continue
             x1, y1, x2, y2 = pred.bbox.to_xyxy()
             if x2 <= x1 or y2 <= y1:
