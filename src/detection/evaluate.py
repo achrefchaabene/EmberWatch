@@ -5,16 +5,18 @@ on several subsets (lists of image paths, no copies):
 
 | Subset              | Question it answers                                              |
 |---------------------|------------------------------------------------------------------|
-| all                 | Headline number, comparable to D-Fire papers                     |
+| all                 | Aggregate score for this mixed-source test set                  |
 | dfire               | Generic smoke photos (news, phones, close-ups)                   |
 | hpwren              | TARGET domain: tower cameras like the ones EmberWatch will watch |
-| dfire_unseen_scenes | D-Fire test images whose scene was never seen in training        |
+| dfire_dhash_disjoint | No exact dHash match in train or model-selection validation     |
 
 Why the last one: D-Fire's official split puts frames of the same fixed cameras in
 train and test (the data audit found hundreds of look-alike groups across splits).
-The model has then already seen the background, which inflates the score. Removing
-test images whose perceptual hash (dHash) equals a train image gives a more honest
-number for "new camera" situations.
+An exact dHash filter is only a duplicate-screening diagnostic. It does not prove
+that scenes, fire events or cameras are independent: different hashes can still
+depict the same camera, while unrelated images can collide. Report grouped
+camera/event splits separately. Exclude validation matches too because validation
+selects the checkpoint. Do not tune the model using these test subset scores.
 
 Usage:
     python -m src.detection.evaluate --weights path/to/best.pt \
@@ -24,6 +26,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -39,29 +42,47 @@ IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp"}
 
 
 # ------------------------------------------------------------------ subsets
+def dataset_root(data_yaml: Path) -> Path:
+    """Resolve a processed dataset root relative to its YAML, never the caller's CWD."""
+    data_yaml = Path(os.path.abspath(data_yaml))
+    base = yaml.safe_load(data_yaml.read_text(encoding="utf-8"))
+    root = Path(base.get("path") or ".")
+    return Path(os.path.abspath(root if root.is_absolute() else data_yaml.parent / root))
+
+
 def split_images(data_yaml: Path, split: str) -> list[Path]:
     """All images of one split of a dataset built by prepare_dataset."""
-    root = data_yaml.parent / "images" / split
-    return sorted(p for p in root.iterdir() if p.suffix.lower() in IMAGE_EXTS)
+    base = yaml.safe_load(data_yaml.read_text(encoding="utf-8"))
+    root = Path(base[split])
+    if not root.is_absolute():
+        root = dataset_root(data_yaml) / root
+    if not root.is_dir():
+        raise ValueError(f"Expected a processed image directory for {split}: {root}")
+    return sorted(Path(os.path.abspath(p)) for p in root.rglob("*")
+                  if p.is_file() and p.suffix.lower() in IMAGE_EXTS)
 
 
 def unseen_scene_images(test: list[Path], train: list[Path]) -> list[Path]:
-    """Test images whose perceptual hash matches NO train image (same rule as the EDA)."""
+    """Exact dHash disjointness diagnostic; NOT proof of unseen scenes or cameras.
+
+    Fail on unreadable images rather than silently shrinking the evaluation set.
+    The reference list should contain both training and selection-validation images.
+    """
     from src.detection.prepare_dataset import image_dhash
 
     seen = set()
     for p in train:
         try:
             seen.add(image_dhash(p))
-        except Exception:  # noqa: BLE001 - unreadable file: nothing to compare
-            continue
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"Cannot hash reference image: {p}") from exc
     unseen = []
     for p in test:
         try:
             if image_dhash(p) not in seen:
                 unseen.append(p)
-        except Exception:  # noqa: BLE001
-            continue
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"Cannot hash test image: {p}") from exc
     return unseen
 
 
@@ -71,37 +92,41 @@ def write_subset(data_yaml: Path, name: str, images: list[Path], out_dir: Path) 
     Ultralytics accepts a .txt list of images as a split and finds each label by
     replacing /images/ with /labels/ in the path, so no image is copied.
     """
+    out_dir = out_dir.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    root = os.path.abspath(data_yaml.parent)
+    root = dataset_root(data_yaml)
     # abspath, NOT resolve(): processed images are symlinks to the raw datasets. resolve()
     # follows the link, and Ultralytics would then read the RAW labels next to the raw image
     # (D-Fire smoke AND fire boxes, uncleaned) instead of the processed smoke-only labels.
     paths = [os.path.abspath(p) for p in images]
-    outside = [p for p in paths if not p.startswith(root + os.sep)]
+    outside = [p for p in paths if not Path(p).is_relative_to(root)]
     if outside:
         raise ValueError(f"{len(outside)} test images are outside {root}, e.g. {outside[0]}: "
                          "their labels would not be the processed ones")
     listing = out_dir / f"{name}.txt"
-    listing.write_text("\n".join(paths) + "\n")
-    base = yaml.safe_load(data_yaml.read_text())
-    sub = {"path": base.get("path", str(data_yaml.parent)), "train": base["train"], "val": base["val"],
+    listing.write_text("\n".join(paths) + "\n", encoding="utf-8")
+    base = yaml.safe_load(data_yaml.read_text(encoding="utf-8"))
+    # The generated YAML lives elsewhere: relative paths must retain their original root.
+    sub = {"path": str(dataset_root(data_yaml)), "train": base["train"], "val": base["val"],
            "test": str(listing.resolve()), "names": base["names"]}
     sub_yaml = out_dir / f"data_{name}.yaml"
-    sub_yaml.write_text(yaml.safe_dump(sub, sort_keys=False))
+    sub_yaml.write_text(yaml.safe_dump(sub, sort_keys=False), encoding="utf-8")
     return sub_yaml
 
 
 def build_subsets(data_yaml: Path, out_dir: Path, unseen: bool = True) -> dict[str, tuple[Path, int]]:
     """Return {subset name: (data yaml, number of images)} for every non-empty subset."""
     test = split_images(data_yaml, "test")
+    if not test:
+        raise ValueError("The test split contains no images; evaluation cannot be completed")
     subsets = {
         "all": test,
         "dfire": [p for p in test if p.name.startswith("dfire__")],
         "hpwren": [p for p in test if p.name.startswith("hpwren__")],
     }
     if unseen and subsets["dfire"]:
-        train_dfire = [p for p in split_images(data_yaml, "train") if p.name.startswith("dfire__")]
-        subsets["dfire_unseen_scenes"] = unseen_scene_images(subsets["dfire"], train_dfire)
+        references = split_images(data_yaml, "train") + split_images(data_yaml, "val")
+        subsets["dfire_dhash_disjoint"] = unseen_scene_images(subsets["dfire"], references)
     return {name: (write_subset(data_yaml, name, imgs, out_dir), len(imgs)) for name, imgs in subsets.items() if imgs}
 
 
@@ -143,13 +168,22 @@ def main() -> None:
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--device", default="0")
-    parser.add_argument("--bench-images", type=int, default=20, help="test images used for latency")
-    parser.add_argument("--no-unseen", action="store_true", help="skip the unseen-scene subset (faster)")
+    parser.add_argument("--bench-images", type=int, default=20, help="test images used for latency; 0 skips timing")
+    parser.add_argument("--no-unseen", action="store_true", help="skip the dHash-disjoint diagnostic (faster)")
     parser.add_argument("--out", type=Path, default=Path("artifacts/m2_metrics.json"))
     args = parser.parse_args()
+    if args.bench_images < 0:
+        parser.error("--bench-images must be non-negative")
+    if not args.weights.is_file():
+        parser.error(f"Weights do not exist: {args.weights}")
 
     subsets = build_subsets(args.data, args.out.parent / "m2_test_subsets", unseen=not args.no_unseen)
-    result = {"weights": str(args.weights), "dataset": str(args.data), "split": "test", "test": {}}
+    result = {"weights": str(args.weights.resolve()),
+              "weights_sha256": hashlib.sha256(args.weights.read_bytes()).hexdigest(),
+              "dataset": str(args.data.resolve()),
+              "split": "test", "metric_inference": "ultralytics_full_frame_without_sahi",
+              "dhash_diagnostic": {"enabled": not args.no_unseen, "references": ["train", "val"],
+                                   "proves_camera_or_event_holdout": False}, "test": {}}
     for name, (sub_yaml, n_images) in subsets.items():
         scores = evaluate_map(args.weights, sub_yaml, args.imgsz, args.device)
         result["test"][name] = {"images": n_images, **scores}
@@ -161,13 +195,18 @@ def main() -> None:
     if "hpwren" in result["test"]:
         result["target_domain_meets_mvp"] = result["test"]["hpwren"]["map50"] >= MVP_MAP50
 
+    # Preserve expensive test metrics even if the optional SAHI timing stage fails.
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    result["throughput_status"] = "pending" if args.bench_images else "skipped"
+    args.out.write_text(json.dumps(result, indent=2), encoding="utf-8")
     images = split_images(args.data, "test")[: args.bench_images]
     if images:
         result["throughput"] = [benchmark(args.weights, images, args.device, t) for t in (False, True)]
         result["hardware"] = {"device": args.device, "machine": platform.processor() or platform.machine()}
+        result["throughput_status"] = "completed"
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(result, indent=2))
+    args.out.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result, indent=2))
 
 

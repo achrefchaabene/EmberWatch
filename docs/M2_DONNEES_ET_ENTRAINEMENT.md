@@ -212,7 +212,7 @@ domaine cible à l'entraînement et un test inutilisable. **Corrections :**
 **Entraînement** (`configs/m2_yolo.yaml`, GPU T4) : arrêt anticipé à l'epoch 84, meilleure epoch 64
 (~2,6 min par epoch). Validation : mAP50 0,843, mAP50-95 0,535, P 0,843, R 0,790, **F1 0,815**.
 
-**Test** (4 403 images jamais vues, `artifacts/m2_metrics.json`) :
+**Test enregistré du premier run** (4 403 images du split test, `artifacts/m2_metrics.json`) :
 
 | Sous-ensemble | Images | mAP50 | mAP50-95 | Précision | Rappel |
 |---|---|---|---|---|---|
@@ -226,10 +226,15 @@ Vitesse (T4) : 17,3 ms par image sans tuilage, 104,6 ms avec SAHI.
 
 ### 9.1 Lecture
 
-- **Test ≈ validation** (0,844 contre 0,843) : pas de sur-apprentissage de la validation.
-- **Scènes D-Fire jamais vues = même score** (0,839) : les 966 images de test dont l'empreinte dHash
-  est identique à une image d'entraînement ne gonflaient pas le résultat. Le critère est strict
-  (empreinte identique) : des scènes très proches peuvent rester.
+- **Test ≈ validation** (0,844 contre 0,843) : scores proches, sans preuve à eux seuls
+  d'absence de sur-apprentissage ou de fuite entre caméras.
+- **Diagnostic dHash historique** (0,839) : après retrait de 966 images dont le dHash
+  correspond au train, le score arrondi reste similaire. Des scènes proches peuvent
+  encore avoir des hashes différents et des images distinctes peuvent partager un hash.
+  Cela ne prouve pas la généralisation à des scènes ou caméras nouvelles.
+  Le nouvel évaluateur nomme ce diagnostic `dfire_dhash_disjoint` et filtre aussi les
+  correspondances avec la validation de sélection. Ce sous-ensemble modifié n'a pas
+  encore été réévalué ; les chiffres et le nom historiques ci-dessus restent inchangés.
 - **Courbes** (`artifacts/m2_training_curves.csv`) : les pertes de validation sont minimales vers
   l'epoch 50–60 puis remontent légèrement, pendant que les pertes d'entraînement baissent encore →
   début de sur-apprentissage, l'arrêt anticipé était justifié. Progresser demandera plus de données
