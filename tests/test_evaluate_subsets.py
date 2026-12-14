@@ -50,3 +50,32 @@ def test_subsets_split_test_by_source_and_drop_seen_scenes(tmp_path):
 def test_unseen_subset_can_be_skipped(tmp_path):
     data = _dataset(tmp_path / "m2")
     assert "dfire_unseen_scenes" not in build_subsets(data, tmp_path / "out", unseen=False)
+
+
+def test_listed_paths_keep_processed_labels_when_images_are_symlinks(tmp_path):
+    """Regression: the lists must point INSIDE the processed dataset, not at the raw files.
+
+    The processed images are symlinks to the raw datasets. Following the link sent the
+    evaluation to the raw D-Fire labels (smoke + fire boxes), which made the test scores wrong.
+    """
+    raw = tmp_path / "raw" / "images" / "test"
+    _img(raw / "WEB1.jpg", 1)
+    (tmp_path / "raw" / "labels" / "test").mkdir(parents=True)
+    (tmp_path / "raw" / "labels" / "test" / "WEB1.txt").write_text("0 0.5 0.5 0.2 0.2\n1 0.3 0.3 0.1 0.1\n")
+
+    root = tmp_path / "m2"
+    for split in ("train", "val", "test"):
+        (root / "images" / split).mkdir(parents=True, exist_ok=True)
+        (root / "labels" / split).mkdir(parents=True, exist_ok=True)
+    link = root / "images" / "test" / "dfire__WEB1.jpg"
+    link.symlink_to(raw / "WEB1.jpg")
+    (root / "labels" / "test" / "dfire__WEB1.txt").write_text("0 0.5 0.5 0.2 0.2\n")  # smoke only
+    data = root / "data.yaml"
+    data.write_text(f"path: {root}\ntrain: images/train\nval: images/val\ntest: images/test\nnames:\n  0: smoke\n")
+
+    sub_yaml = yaml.safe_load(build_subsets(data, tmp_path / "out", unseen=False)["all"][0].read_text())
+    listed = Path(sub_yaml["test"]).read_text().split()
+    assert listed == [str(link)]
+    # Ultralytics rule: label path = image path with /images/ -> /labels/ and .txt suffix
+    label = Path(listed[0].replace("/images/", "/labels/")).with_suffix(".txt")
+    assert label.read_text() == "0 0.5 0.5 0.2 0.2\n"

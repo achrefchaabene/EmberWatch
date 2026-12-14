@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import platform
 import time
 from pathlib import Path
@@ -71,8 +72,17 @@ def write_subset(data_yaml: Path, name: str, images: list[Path], out_dir: Path) 
     replacing /images/ with /labels/ in the path, so no image is copied.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
+    root = os.path.abspath(data_yaml.parent)
+    # abspath, NOT resolve(): processed images are symlinks to the raw datasets. resolve()
+    # follows the link, and Ultralytics would then read the RAW labels next to the raw image
+    # (D-Fire smoke AND fire boxes, uncleaned) instead of the processed smoke-only labels.
+    paths = [os.path.abspath(p) for p in images]
+    outside = [p for p in paths if not p.startswith(root + os.sep)]
+    if outside:
+        raise ValueError(f"{len(outside)} test images are outside {root}, e.g. {outside[0]}: "
+                         "their labels would not be the processed ones")
     listing = out_dir / f"{name}.txt"
-    listing.write_text("\n".join(str(p.resolve()) for p in images) + "\n")
+    listing.write_text("\n".join(paths) + "\n")
     base = yaml.safe_load(data_yaml.read_text())
     sub = {"path": base.get("path", str(data_yaml.parent)), "train": base["train"], "val": base["val"],
            "test": str(listing.resolve()), "names": base["names"]}
