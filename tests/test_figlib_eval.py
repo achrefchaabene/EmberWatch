@@ -4,7 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.detection.figlib_eval import frame_offset, list_frames, read_rows, score_frames, summarize, write_rows
+from src.detection.figlib_eval import (camera_of, frame_offset, list_frames, mode_name, per_camera, per_sequence,
+                                       read_boxes, read_rows, score_frames, summarize, write_boxes, write_rows)
 
 
 def test_offset_is_read_from_the_file_name():
@@ -49,6 +50,7 @@ def test_frame_and_sequence_metrics_at_a_threshold():
     assert m["false_positive_rate"] == 0.3333  # 1 of 3 pre-ignition frames
     assert m["sequences_detected"] == 0.5 and m["median_ttd_min"] == 1.0  # A at +60 s, B never
     assert m["sequences_with_false_alarm"] == 0.5
+    assert (m["tp"], m["fp"], m["fn"], m["tn"]) == (1, 1, 2, 2)  # confusion matrix, sums to 6 frames
 
 
 def test_lower_threshold_finds_earlier_smoke():
@@ -59,8 +61,56 @@ def test_lower_threshold_finds_earlier_smoke():
 def test_scores_keep_the_best_box_and_round_trip_through_csv(tmp_path):
     frames = [{"sequence": "A", "path": tmp_path / "1_-00060.jpg", "offset": -60, "smoke": False},
               {"sequence": "A", "path": tmp_path / "2_+00000.jpg", "offset": 0, "smoke": True}]
-    boxes = {"1_-00060.jpg": [], "2_+00000.jpg": [SimpleNamespace(confidence=0.3), SimpleNamespace(confidence=0.8)]}
-    rows = score_frames(frames, lambda p: boxes[p.name], log_every=0)
-    assert [(r["max_conf"], r["n_boxes"]) for r in rows] == [(0.0, 0), (0.8, 2)]
+    boxes = {"1_-00060.jpg": [],
+             "2_+00000.jpg": [SimpleNamespace(box=[10.4, 20.6, 50.0, 80.2], confidence=0.3),
+                              SimpleNamespace(box=[100.0, 5.0, 140.0, 30.0], confidence=0.81234)]}
+    rows, records = score_frames(frames, lambda p: boxes[p.name], log_every=0)
+    assert [(r["max_conf"], r["n_boxes"]) for r in rows] == [(0.0, 0), (0.81234, 2)]
     write_rows(rows, tmp_path / "out" / "frames.csv")
     assert read_rows(tmp_path / "out" / "frames.csv") == rows
+    # every box is kept in frame pixels: this is what tells WHERE the false alarms are
+    assert records[1]["boxes"] == [[10, 21, 50, 80, 0.3], [100, 5, 140, 30, 0.812]]
+    write_boxes(records, tmp_path / "out" / "boxes.jsonl")
+    assert read_boxes(tmp_path / "out" / "boxes.jsonl") == records
+
+
+@pytest.mark.parametrize("sequence, camera", [
+    ("20240625_OtayFire_om-s-mobo-c", "om-s-mobo-c"),
+    ("20240130.091751-FIRE-wilson-e-mobo-c", "wilson-e-mobo-c"),  # hyphen naming, "FIRE" is not the camera
+    ("20251102_ScissorsFire_mp-n-mobo-m", "mp-n-mobo-m"),          # monochrome (night) camera
+    ("GilmanFire_tdllns-mobo-c", "tdllns-mobo-c"),                 # camera without a direction
+    ("20190610-FIRE-sdsc-e-mobo-c.123456", "sdsc-e-mobo-c"),       # ".HHMMSS" suffix
+    ("no_camera_here", "here"),
+    ("weird", "unknown"),
+])
+def test_camera_is_read_from_the_sequence_name(sequence, camera):
+    assert camera_of(sequence) == camera
+
+
+def test_frames_can_be_restricted_to_a_sequence_list(tmp_path):
+    for seq in ("val_a", "test_b"):
+        (tmp_path / seq).mkdir()
+        (tmp_path / seq / "1_-00060.jpg").write_bytes(b"x")
+    assert {f["sequence"] for f in list_frames(tmp_path, {"val_a"})} == {"val_a"}
+    with pytest.raises(ValueError, match="not found"):
+        list_frames(tmp_path, {"val_a", "missing_seq"})  # a typo in the list must not shrink the set silently
+
+
+def test_per_sequence_and_per_camera_false_alarms():
+    rows = [{**r, "sequence": f"2024_{r['sequence']}Fire_{'hp' if r['sequence'] == 'A' else 'sm'}-n-mobo-c"}
+            for r in _rows()]
+    seqs = per_sequence(rows, 0.30)
+    a, b = seqs
+    assert (a["camera"], a["frames_before"], a["flagged_before"], a["flagged_before_share"]) == ("hp-n-mobo-c", 2, 1, 0.5)
+    assert (a["detected"], a["ttd_min"]) == (True, 1.0)
+    assert (b["detected"], b["ttd_min"], b["flagged_before"]) == (False, None, 0)
+    cams = per_camera(seqs)
+    assert [c["camera"] for c in cams] == ["hp-n-mobo-c", "sm-n-mobo-c"]  # worst camera first
+    assert cams[0]["false_positive_rate"] == 0.5 and cams[1]["false_positive_rate"] == 0.0
+
+
+def test_mode_name_keeps_v1_file_names_and_marks_new_settings():
+    assert mode_name(True) == "full_frame"
+    assert mode_name(False) == "sahi"  # v1 default: same file names as before
+    assert mode_name(False, 1024, 0.1, True) == "sahi_t1024_o10"
+    assert mode_name(False, 640, 0.2, False) == "sahi_t640_o20_noglobal"

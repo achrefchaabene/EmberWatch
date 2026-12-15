@@ -38,6 +38,7 @@ class SmokeDetector:
         overlap: float = 0.2,
         use_tiling: bool = True,
         device: str = "cpu",
+        global_pass: bool = True,
     ) -> None:
         # Imported here so modules that only need the contract don't load torch.
         from sahi import AutoDetectionModel
@@ -47,6 +48,7 @@ class SmokeDetector:
         self.slice_size = slice_size
         self.overlap = overlap
         self.use_tiling = use_tiling
+        self.global_pass = global_pass  # extra full-frame pass on top of the tiles (large plumes)
         self.model_version = f"yolo-smoke@{self.weights.stem}"
         self._model = AutoDetectionModel.from_pretrained(
             model_type="ultralytics",
@@ -70,7 +72,7 @@ class SmokeDetector:
                 slice_width=self.slice_size,
                 overlap_height_ratio=self.overlap,
                 overlap_width_ratio=self.overlap,
-                perform_standard_pred=True,  # also run on the full frame for large plumes
+                perform_standard_pred=self.global_pass,  # also run on the full frame for large plumes
                 postprocess_type="NMS",
                 postprocess_match_metric="IOS",  # merges a plume split across two tiles
                 postprocess_match_threshold=0.5,
