@@ -160,3 +160,457 @@ python -m unittest discover -s tests -v
 7. Evaluate false positive reduction, recall and
    detection delay.
 8. Integrate M4 with the detection pipeline and API.
+
+---
+
+## Hard Negative Mining Pipeline
+
+### Implementation status
+
+The automated M4 candidate mining pipeline is implemented
+and validated through unit and integration tests.
+
+The pipeline connects M1 temporal metadata with the M2
+detection output format and prepares candidates for human
+review.
+
+It does not automatically assign verified negative labels
+or train a false alarm classifier.
+
+### Module architecture
+
+| Module | Responsibility |
+|---|---|
+| `contract.py` | Candidate schema and annotation rules |
+| `adapter.py` | M1/M2 data conversion and validation |
+| `hard_negative_mining.py` | Candidate extraction and temporal controls |
+| `candidate_export.py` | Deterministic CSV and JSON exports |
+| `mining_pipeline.py` | End-to-end pipeline orchestration |
+
+### Processing workflow
+
+```text
+M1 Temporal Manifest (CSV)
+           +
+M2 Detection Predictions (JSONL)
+           |
+           v
+Input Validation
+           |
+           v
+Source Fingerprints (SHA-256)
+           |
+           v
+Temporary Source Snapshots
+           |
+           v
+Hard Negative Candidate Mining
+           |
+           v
+Source Integrity Verification
+           |
+           v
+Candidate Validation and Export
+           |
+           +--> candidates_train.csv
+           +--> candidates_val.csv
+           +--> mining_report.json
+           |
+           v
+Human Annotation (next development stage)
+```
+
+### Input contracts
+
+#### M1 temporal manifest
+
+The mining pipeline requires the following CSV columns:
+
+| Field | Description |
+|---|---|
+| sequence_id | FIgLib sequence identifier |
+| filename | Original image filename |
+| image_path | Relative image path |
+| relative_seconds | Temporal offset in seconds |
+| width | Image width in pixels |
+| height | Image height in pixels |
+| split | Temporal dataset partition |
+
+The manifest must contain unique image identifiers,
+valid dimensions and consistent temporal partitions.
+
+#### M2 detection predictions
+
+The pipeline consumes the JSONL format produced by the
+M2 FIgLib evaluation module.
+
+Each line represents one image and its detection boxes.
+
+Example using synthetic predictions:
+
+```json
+{
+  "sequence": "20160604_FIRE_rm-n-mobo-c",
+  "file": "1465063200_-02400.jpg",
+  "offset": -2400,
+  "smoke": false,
+  "boxes": [
+    [10, 20, 100, 150, 0.80]
+  ]
+}
+```
+
+Each detection contains:
+
+```text
+[x1, y1, x2, y2, confidence]
+```
+
+Coordinates are expressed in image pixels.
+
+The `smoke` field represents the M2 temporal proxy
+derived from the relative offset. It must not be
+interpreted as verified visual ground truth.
+
+The detector model version and prediction provenance
+must be explicitly provided when executing the pipeline.
+
+### Temporal leakage prevention
+
+M4 follows the shared temporal protocol:
+
+| Partition | Period | Candidate mining |
+|---|---|---|
+| Train | 2016-2021 | Allowed |
+| Validation | 2022-2023 | Allowed |
+| Test | 2024-2026 | Forbidden |
+
+Test sequences are rejected even when their detection
+box list is empty.
+
+The pipeline verifies consistency between sequence dates
+and manifest partitions.
+
+Training and validation candidates are exported into
+separate files.
+
+These controls prevent the direct inclusion of test
+sequences in the M4 mining workflow.
+
+However, event-day grouping does not guarantee complete
+independence between multi-day wildfire events.
+Potential cross-period event links still require review.
+
+### Candidate mining rules
+
+The mining module performs the following operations:
+
+1. Validate the manifest and prediction records.
+2. Match each prediction to its M1 image metadata.
+3. Verify sequence identifiers and temporal offsets.
+4. Validate detection coordinates and confidence scores.
+5. Reject duplicate prediction frames and detections.
+6. Reject predictions belonging to the test partition.
+7. Apply the explicitly configured confidence threshold.
+8. Create unreviewed candidate records.
+9. Verify mining counter consistency.
+
+Detection boxes are validated before confidence filtering.
+
+Both pre-offset and post-offset detections may be
+considered for human review.
+
+A negative temporal offset does not automatically
+establish that a detection is a false alarm.
+
+### Candidate identity and annotation status
+
+Each candidate receives a deterministic SHA-256-based
+identifier derived from its image identity, temporal
+offset, partition, bounding box, confidence and model
+version.
+
+The identifier remains independent of subsequent
+annotation decisions.
+
+All newly mined candidates have the following status:
+
+| Field | Initial value |
+|---|---|
+| category | unknown |
+| review_status | pending |
+| annotation_source | empty |
+| is_hard_negative | false |
+| eligible_for_training | false |
+
+Human verification is required before a candidate can
+be considered a confirmed hard negative.
+
+Only appropriately verified training candidates may
+become eligible for model training.
+
+### Export artifacts
+
+Each successful pipeline execution produces:
+
+| Artifact | Description |
+|---|---|
+| candidates_train.csv | Training candidates |
+| candidates_val.csv | Validation candidates |
+| mining_report.json | Statistics, configuration and provenance |
+
+The candidate CSV files contain:
+
+- candidate_id
+- schema_version
+- sequence_id
+- image_path
+- relative_seconds
+- split
+- x1
+- y1
+- x2
+- y2
+- confidence
+- model_version
+- category
+- review_status
+- annotation_source
+- is_hard_negative
+- eligible_for_training
+
+The JSON report includes:
+
+- Export schema version.
+- Detector model version.
+- Minimum confidence threshold.
+- Declared prediction provenance.
+- Temporal partition policy.
+- Source filenames and SHA-256 fingerprints.
+- Frame, detection and candidate counters.
+- Annotation status summary.
+- Exported CSV filenames, row counts and fingerprints.
+
+Empty candidate partitions are represented by CSV files
+containing their headers.
+
+### Source integrity and reproducibility
+
+The pipeline computes SHA-256 fingerprints of both
+original input files.
+
+Temporary snapshots are created inside the output
+directory's parent directory.
+
+The mining module consumes these snapshots instead of
+reading the original input files directly.
+
+Before exporting results, the pipeline verifies the
+fingerprints of both snapshots and original sources.
+
+Candidate exports are sorted by deterministic candidate
+identifiers to support reproducible output.
+
+Existing output directories are rejected to prevent
+accidental overwriting.
+
+Individual export files use temporary-file publication
+with exclusive destination creation.
+
+Rollback and temporary-directory cleanup are performed
+when handled execution failures occur.
+
+These mechanisms provide integrity checks and
+reproducibility but do not constitute a fully atomic
+multi-file transaction or guarantee protection against
+every concurrent modification or abrupt system failure.
+
+### Windows resource management
+
+During pipeline integration testing, a Windows-specific
+file cleanup error was identified:
+
+```text
+PermissionError: [WinError 32]
+```
+
+The error occurred when mining rejected a test sequence
+while the JSONL prediction generator was still open.
+
+The implementation now uses `contextlib.closing` in
+`mine_from_files()` to explicitly close the generator
+when mining succeeds or raises an exception.
+
+The correction preserves streaming JSONL processing
+without loading the complete prediction file into memory.
+
+The targeted regression test and the complete test suite
+passed after this correction.
+
+### Command-line interface
+
+Display the available arguments:
+
+```powershell
+python -m src.false_alarms.mining_pipeline --help
+```
+
+Example execution with synthetic predictions:
+
+```powershell
+python -m src.false_alarms.mining_pipeline `
+  --manifest data/processed/figlib/temporal_split_v2/dataset_manifest_temporal.csv `
+  --predictions data/processed/false_alarms/synthetic_predictions.jsonl `
+  --model-version "yolo-smoke@synthetic-test" `
+  --min-confidence 0.50 `
+  --prediction-source synthetic `
+  --output-dir data/processed/false_alarms/mining_run_001
+```
+
+This example requires a previously generated synthetic
+JSONL file. The example does not create that input file.
+
+For actual M2 predictions, provide the corresponding
+JSONL file, exact detector version and:
+
+```text
+--prediction-source m2
+```
+
+The confidence threshold of 0.50 is an illustrative
+configuration, not a scientifically optimized threshold.
+
+The output directory must not already exist.
+
+### CLI exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Successful execution |
+| 1 | Handled validation or execution failure |
+| 2 | Invalid command-line arguments |
+
+### Automated validation
+
+Validation date: 2026-12-15.
+
+| Component | Passed tests |
+|---|---:|
+| M1 Data Engineering | 145 |
+| M4 Data Contract | 17 |
+| M4 M1/M2 Adapter | 17 |
+| M4 Hard Negative Mining | 47 |
+| M4 Candidate Export | 52 |
+| M4 Mining Pipeline | 45 |
+| Total | 323 |
+
+The complete regression suite passed:
+
+```text
+Ran 323 tests in 116.353s
+
+OK
+```
+
+The mining pipeline test suite independently passed:
+
+```text
+Ran 45 tests in 7.404s
+
+OK
+```
+
+Run the complete regression suite:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Run individual M4 test modules:
+
+```powershell
+python -m unittest tests.test_hard_negative_mining -v
+python -m unittest tests.test_candidate_export -v
+python -m unittest tests.test_mining_pipeline -v
+```
+
+Test coverage includes:
+
+- Input schema and parameter validation.
+- Temporal partition enforcement.
+- Duplicate detection rejection.
+- Bounding box and confidence validation.
+- Deterministic candidate identifiers.
+- Source fingerprint verification.
+- Snapshot creation and cleanup.
+- Detection of source modifications during mining.
+- Export reproducibility.
+- Output overwrite protection.
+- Simulated export failure and rollback.
+- CLI execution and exit codes.
+- Integration with local M1 metadata.
+
+### Local M1 integration results
+
+The end-to-end pipeline was tested using actual local
+M1 metadata and synthetic detection predictions.
+
+| Indicator | Result |
+|---|---:|
+| Real M1 metadata records | 162 |
+| Synthetic training candidates | 162 |
+| Validation candidates | 0 |
+| Test candidates exported | 0 |
+| Verified hard negatives | 0 |
+| Training-eligible candidates | 0 |
+
+All 162 local metadata records belong to the training
+period.
+
+The real-manifest integration test is conditional on
+the availability of the local M1 manifest.
+
+Synthetic predictions validate software integration
+only. They do not represent actual YOLO inference
+results.
+
+### Current limitations
+
+- Actual M2 train and validation predictions are
+  required for real candidate mining.
+- Prediction provenance is declared by the caller
+  and is not independently authenticated.
+- Local validation and test images are not currently
+  available in the local manifest.
+- Human annotation has not yet been completed.
+- No verified hard negatives are currently available
+  from this pipeline validation.
+- Physical image content is not verified during mining.
+- Multi-day wildfire event leakage requires further
+  investigation.
+- The confidence threshold has not been optimized.
+- Temporary snapshots require additional disk space.
+- Complete crash-safe multi-file publication is not
+  guaranteed.
+- No M4 classifier has been trained or evaluated.
+
+The 323 passing tests demonstrate software correctness
+for the tested scenarios, not predictive performance.
+
+### Next development stages
+
+1. Implement a controlled human annotation workflow.
+2. Obtain actual M2 train and validation predictions.
+3. Review candidate image regions and visual context.
+4. Build a verified hard negative dataset.
+5. Implement feature extraction and classification.
+6. Select filtering thresholds using validation data.
+7. Evaluate false alarm reduction and smoke recall.
+8. Integrate the M4 filter with the M2/M3 workflow.
+9. Expose validated results through the M7 API
+   and dashboard.
+
+The test partition must remain excluded from model
+training and threshold selection.
+
+---
