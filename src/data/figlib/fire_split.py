@@ -83,3 +83,108 @@ def split_by_fire(
     )
 
     return result
+
+
+def split_by_event_day(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Appliquer le protocole temporel commun M2, M3 et M4.
+
+    Train : 2016-2021.
+    Validation : 2022-2023.
+    Test : 2024-2026.
+
+    Le jour est une unite de regroupement et non un
+    identifiant confirme d'incendie.
+    """
+
+    from src.data.figlib.fire_events import (
+        parse_sequence_identifier,
+    )
+
+    # Verifier la presence des donnees necessaires.
+    if "sequence_id" not in df.columns:
+        raise ValueError("Missing sequence_id column")
+
+    if df.empty:
+        raise ValueError("Empty dataset")
+
+    if df["sequence_id"].isna().any():
+        raise ValueError("Missing sequence identifiers")
+
+    # Refuser les affectations deja existantes.
+    if "event_day" in df.columns:
+        raise ValueError("event_day already exists")
+
+    if "split" in df.columns:
+        if df["split"].notna().any():
+            raise ValueError("Existing split assignments")
+
+    # Conserver les donnees originales.
+    result = df.copy(deep=True)
+
+    # Parser chaque sequence unique une seule fois.
+    sequence_days = {}
+
+    for sequence_id in result["sequence_id"].unique():
+
+        parsed = parse_sequence_identifier(sequence_id)
+
+        sequence_days[sequence_id] = parsed["date"]
+
+    # Associer chaque ligne au jour de sa sequence.
+    result["event_day"] = (
+        result["sequence_id"].map(sequence_days)
+    )
+
+    # Extraire les annees a partir des dates validees.
+    years = result["event_day"].str[:4].astype(int)
+
+    # Appliquer les periodes officielles du projet.
+    def assign_split(year):
+
+        if 2016 <= year <= 2021:
+            return "train"
+
+        if 2022 <= year <= 2023:
+            return "val"
+
+        if 2024 <= year <= 2026:
+            return "test"
+
+        raise ValueError(
+            f"Year outside common protocol: {year}"
+        )
+
+    result["split"] = years.map(assign_split)
+
+    # Verifier la conservation du nombre de lignes.
+    if len(result) != len(df):
+        raise RuntimeError("Dataset size changed")
+
+    # Verifier que chaque ligne possede une affectation.
+    if result["split"].isna().any():
+        raise RuntimeError("Missing split assignments")
+
+    # Interdire le passage d'un jour entre plusieurs splits.
+    crossing_days = (
+        result.groupby("event_day")["split"]
+        .nunique()
+        .gt(1)
+    )
+
+    if crossing_days.any():
+        raise RuntimeError("Event day crossing splits")
+
+    # Verifier la conservation des colonnes originales.
+    preserved_columns = [
+        column
+        for column in df.columns
+        if column != "split"
+    ]
+
+    pd.testing.assert_frame_equal(
+        result[preserved_columns],
+        df[preserved_columns],
+    )
+
+    return result

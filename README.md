@@ -396,3 +396,161 @@ Validated results:
 
 The provisional local dataset is not yet suitable for reliable
 training and evaluation of a smoke detection model.
+
+## M1 - Common temporal split for M2/M3/M4
+
+### Objective
+
+The common temporal protocol aligns FIgLib data preparation
+with smoke detection, temporal modeling and hard-negative mining.
+
+The grouping unit is the observation day extracted from the
+sequence identifier. It is not a confirmed wildfire identity.
+
+### Temporal protocol
+
+| Split | Period | Purpose |
+|---|---|---|
+| Train | 2016-2021 | Training reservoir and hard-negative mining |
+| Validation | 2022-2023 | Model selection and threshold calibration |
+| Test | 2024-2026 | Final evaluation without further tuning |
+
+All sequences and images belonging to the same observation
+day receive the same split.
+
+The assignment is deterministic and independent of input order.
+
+### Python interface
+
+```python
+from src.data.figlib.fire_split import split_by_event_day
+
+temporal_manifest = split_by_event_day(manifest)
+```
+
+Use `split_by_event_day` for the common M2/M3/M4 protocol.
+
+The historical `split_by_fire` function remains available for
+backward compatibility but implements a different random
+fire-based protocol.
+
+The earlier provisional leakage-group split is exploratory
+and must not be mixed with the common temporal protocol.
+
+### Automated pipeline
+
+From the repository root:
+
+```bash
+python -m src.data.figlib.temporal_pipeline
+```
+
+Default inputs:
+
+- `data/processed/figlib/sequence_inventory.csv`
+- `data/processed/figlib/xml_verified/dataset_manifest_annotated_auto.csv`
+
+Default output directory:
+
+`data/processed/figlib/temporal_split/`
+
+For a new execution without overwriting existing reports:
+
+```bash
+python -m src.data.figlib.temporal_pipeline --output-dir data/processed/figlib/temporal_split_v2
+```
+
+Use a new output directory if the example directory already exists.
+
+Custom inputs are supported:
+
+```bash
+python -m src.data.figlib.temporal_pipeline --inventory path/to/inventory.csv --manifest path/to/manifest.csv --output-dir path/to/new_reports
+```
+
+### Generated reports
+
+| Report | Description |
+|---|---|
+| temporal_split_sequences.csv | Global sequence assignments |
+| dataset_manifest_temporal.csv | Local image-level manifest |
+| global_temporal_summary.csv | Global temporal statistics |
+| local_temporal_summary.csv | Local images and annotation statistics |
+| cross_period_links.csv | Potential links crossing temporal splits |
+
+Reports are exported atomically on an individual file basis.
+Existing reports are protected against overwriting.
+The five exports do not constitute a single atomic transaction.
+
+### Validated global distribution
+
+| Split | Days | Candidate events | Sequences | Referenced images | Percentage |
+|---|---:|---:|---:|---:|---:|
+| Train | 141 | 170 | 317 | 24902 | 61.40% |
+| Validation | 30 | 33 | 59 | 4690 | 11.56% |
+| Test | 96 | 109 | 151 | 10962 | 27.03% |
+| Total | 267 | 312 | 527 | 40554 | 100% |
+
+Percentages are rounded independently.
+
+Referenced images represent inventory entries, not fully
+downloaded or independently validated image files.
+
+### Validated local distribution
+
+| Split | Days | Sequences | Images | Official bbox images |
+|---|---:|---:|---:|---:|
+| Train | 2 | 2 | 162 | 41 |
+| Validation | 0 | 0 | 0 | 0 |
+| Test | 0 | 0 | 0 | 0 |
+
+Unknown smoke labels and fire identifiers are preserved.
+
+Official bounding boxes are not automatically converted into
+binary smoke labels. Unannotated images are not assumed negative.
+
+### Leakage audit
+
+- Potential event links: 70.
+- Observation days crossing splits: 0.
+- Potential links crossing temporal periods: 6.
+- Confirmed wildfire identifiers: 0.
+
+Cross-period links are exported for manual review.
+They are not confirmed leakage cases.
+
+Temporal isolation reduces leakage risk but does not guarantee
+that observations of the same multi-day wildfire cannot appear
+in different periods.
+
+### Validation and tests
+
+The five automatically generated reports were compared with
+the reference exports. All five matched exactly after CSV
+parsing and sorting, ignoring inferred dataframe dtypes.
+
+```bash
+python -m unittest tests.test_temporal_split tests.test_temporal_pipeline -v
+```
+
+- Temporal split unit tests: 22/22 passed.
+- Temporal pipeline integration tests: 10/10 passed.
+- Full M1 regression suite: 145/145 passed.
+
+### Remaining limitations
+
+- Full local FIgLib acquisition remains incomplete.
+- Local validation and test sets are currently empty.
+- Local smoke labels remain unknown.
+- Six potential cross-period links require manual review.
+- The global test inventory contains 151 sequences, compared
+  with 152 reported by M2. Exact identifier reconciliation
+  remains pending.
+- Negative relative offsets do not independently prove smoke
+  absence and require verification before negative labeling.
+- Previous M2 evaluation on the test period must be documented.
+  Test results must not guide further model or threshold tuning.
+
+The temporal preparation pipeline is technically validated.
+Full dataset acquisition, scientific label validation and
+cross-team inventory reconciliation remain separate tasks.
