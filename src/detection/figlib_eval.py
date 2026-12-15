@@ -237,7 +237,7 @@ def main() -> None:
         parser.error("--overlap must be in [0, 1)")
 
     import numpy as np
-    from PIL import Image
+    from PIL import Image, UnidentifiedImageError
 
     from src.detection.detector import SmokeDetector
 
@@ -249,6 +249,19 @@ def main() -> None:
         frames = frames[: args.limit]
     detector = SmokeDetector(args.weights, conf=args.conf_floor, slice_size=args.tile_size, overlap=args.overlap,
                              use_tiling=not args.no_tiling, global_pass=not args.no_global, device=args.device)
+    def _readable(p):
+        try:
+            with Image.open(p) as im:
+                im.verify()
+            return True
+        except (UnidentifiedImageError, OSError):
+            return False
+
+    bad = {f["path"] for f in frames if not _readable(f["path"])}
+    if bad:
+        print(f"Skipping {len(bad)} unreadable frame(s):", *sorted(map(str, bad)), sep="\n  ", flush=True)
+        frames = [f for f in frames if f["path"] not in bad]
+
     rows, boxes = score_frames(frames, lambda p: detector.predict(np.asarray(Image.open(p).convert("RGB"))))
 
     mode = mode_name(args.no_tiling, args.tile_size, args.overlap, not args.no_global)
