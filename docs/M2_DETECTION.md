@@ -98,7 +98,7 @@ recorded metrics are preserved and are not presented as new diagnostic scores.
 | Metric | MVP | Stretch | Result |
 |---|---|---|---|
 | Smoke mAP@0.5 (test, 4,403 images) | ≥ 0.55 | ≥ 0.65 | **0.844** (HPWREN towers 0.973, historical train-dHash-filtered D-Fire 0.839) |
-| Frame precision / recall on FIgLib test | reported | — | _to do: FIgLib evaluation_ |
+| Frame precision / recall on FIgLib test (2024-2026, 12,321 frames) | reported | — | SAHI @0.38: P 0.70 / R 0.76; full frame @0.38: P 0.94 / R 0.40 (`artifacts/m2_figlib_*.json`) |
 | Throughput GPU (T4) | reported | — | 17.3 ms/frame, 104.6 ms/frame with SAHI |
 
 Details, curves, error analysis and limits: `docs/M2_DONNEES_ET_ENTRAINEMENT.md` §9 and

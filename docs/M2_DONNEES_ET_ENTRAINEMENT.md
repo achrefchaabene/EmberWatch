@@ -281,9 +281,55 @@ avec le code de l'API fait partie de l'évaluation.
 
 - HPWREN : 97 images seulement, toutes avec fumée → les fausses alertes sur des tours **sans** fumée
   ne sont pas mesurées.
-- Critère CDC encore ouvert : **précision / rappel image par image sur le test FIgLib**. FIgLib donne
-  aussi les images avant ignition, c'est-à-dire des négatifs pris par de vraies tours (M3, M4).
+- Les fausses alertes sur des tours sans fumée sont maintenant mesurées sur FIgLib (§9.5) : c'est la
+  faiblesse principale de M2 avec SAHI.
 - Proposition à valider avec l'encadrant (changement de données) : ajouter **Pyro-SDIS**
   (Pyronear, ~33 600 images de caméras de tours en France, ~28 100 avec fumée, format YOLO,
   Apache-2.0) pour un M2 v2 et un second test du domaine des tours, plus proche du climat
   méditerranéen que la Californie.
+
+### 9.5 Évaluation image par image sur FIgLib 2024–2026 (critère CDC M2)
+
+Test : 152 séquences de 2024 à 2026 (feux postérieurs à la publication des boîtes HPWREN d'entraînement,
+2020), 12 321 images étiquetées par le signe du décalage dans leur nom (81 images sans décalage
+écartées) : 6 241 avec fumée, 6 080 avant l'ignition. Détecteur passé une fois (plancher 0,05) ;
+`artifacts/m2_figlib_sahi.json`, `m2_figlib_full_frame.json`, `m2_figlib_curves.png`.
+
+| Mode, seuil | Précision | Rappel | Faux positifs avant ignition | Séquences détectées | Délai médian | Séquences avec fausse alerte |
+|---|---|---|---|---|---|---|
+| SAHI, 0,25 | 0,65 | 0,84 | 46 % | 99 % | 1 min | 83 % |
+| SAHI, 0,38 | 0,70 | 0,76 | 33 % | 97 % | 2 min | 65 % |
+| SAHI, 0,50 | 0,74 | 0,67 | 24 % | 95 % | 3,3 min | 54 % |
+| Image entière, 0,25 | 0,92 | 0,49 | 4 % | 82 % | 7 min | 9 % |
+| Image entière, 0,38 | 0,94 | 0,40 | 2,5 % | 78 % | 10 min | 8 % |
+
+Vitesse sur T4 : environ 620 ms par image avec SAHI (25 inférences sur 3072 × 2048), 108 ms sans.
+
+**Lecture.**
+- SAHI détecte tôt (97 % des feux, délai médian 2 min) mais déclenche des fausses alertes dans
+  65 % des séquences avant l'ignition ; l'image entière est fiable (8 %) mais lente (10 min) et
+  manque 22 % des feux. Aucun des deux modes seul n'est un point de fonctionnement acceptable.
+- Le rappel croît avec le temps écoulé depuis l'ignition (SAHI, seuil 0,38) : 34 % la première
+  minute, 55 % entre 1 et 5 min, 72 % entre 5 et 10 min, 82 % au-delà de 20 min (image entière :
+  4 %, 10 %, 30 %, 49 %).
+- Les fausses alertes SAHI ne sont **pas** du bruit d'étiquette près de l'ignition : leur taux est
+  stable de −40 min à 0 (32–35 %). Elles sont **persistantes par caméra** : 28 séquences ont au moins
+  80 % de leurs images avant ignition signalées, la médiane est de 10 %. Ce sont des éléments fixes
+  du paysage (brume, reliefs, nuages) que le modèle, entraîné surtout sur des images entières
+  réduites à 640 px et sans négatif de tour, prend pour de la fumée une fois vus à pleine résolution.
+
+**Règles temporelles simulées à partir des scores enregistrés (exploratoire).** Une règle « k images
+sur n » réduit peu les fausses alertes (SAHI 0,38, 3/5 : 48 % de séquences), puisqu'elles persistent.
+Exiger une hausse du score par rapport aux 10 images précédentes (SAHI 0,38, hausse ≥ 0,3) les ramène
+à 25 % pour 67 % des feux détectés en 4,5 min. Ces règles ont été explorées sur le test : elles
+indiquent une direction, pas un résultat. Elles seront réglées sur une validation FIgLib 2016–2023
+puis mesurées une seule fois sur 2024–2026.
+
+**Décisions.**
+1. Critère CDC M2 « précision / rappel image par image sur FIgLib » : rapporté (tableau ci-dessus).
+2. Mode par défaut de l'API : à décider avec M3/M4 ; seul, l'image entière est le plus sûr
+   (peu de fausses alertes), SAHI le plus précoce.
+3. M2 v2 : négatifs durs tirés des images avant ignition de FIgLib 2016–2023 (jamais du test) et
+   négatifs de tours de Pyro-SDIS, si l'encadrant valide son ajout.
+4. Évaluation : enregistrer aussi la position des boîtes, pour une règle de changement spatial (M3/M4)
+   et une carte des fausses alertes par caméra.
