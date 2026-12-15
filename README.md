@@ -226,3 +226,173 @@ python -m src.data.figlib.annotation_pipeline --verify-xml --output-dir data/pro
   reste a ajouter.
 - Le telechargement complet reste bloque par la securite disque.
 - Les identifiants d'incendie et les splits definitifs restent a etablir.
+
+### FIgLib event grouping and provisional split (M1)
+
+The event pipeline identifies candidate fire events, detects
+potential relationships between sequences, builds conservative
+leakage groups, and generates reproducible provisional splits.
+
+#### Implemented modules
+
+| Module | Responsibility |
+|---|---|
+| `fire_events.py` | Parse sequence identifiers and identify candidate events |
+| `event_links.py` | Detect potential relationships between candidate events |
+| `leakage_groups.py` | Build conservative groups using Union-Find |
+| `provisional_split.py` | Generate global splits and project them onto local images |
+| `event_pipeline.py` | Orchestrate the complete workflow and export reports |
+
+All modules are located in `src/data/figlib/`.
+
+#### Execution
+
+Prerequisites:
+
+- A generated FIgLib sequence inventory.
+- A local image manifest enriched with official annotations.
+- The FIgLib Python dependencies installed.
+
+Run the complete pipeline from the repository root:
+
+```bash
+python -m src.data.figlib.event_pipeline
+```
+
+Default inputs:
+
+- `data/processed/figlib/sequence_inventory.csv`
+- `data/processed/figlib/xml_verified/dataset_manifest_annotated_auto.csv`
+
+Custom execution:
+
+```bash
+python -m src.data.figlib.event_pipeline --output-dir data/processed/figlib/event_pipeline_v2 --generic-max-days 1 --train-ratio 0.70 --val-ratio 0.15 --seed 42
+```
+
+Use a new output directory if reports already exist.
+The pipeline refuses to overwrite existing reports.
+
+#### Event identification and leakage prevention
+
+Candidate event identifiers are derived from the observation
+date and normalized fire name.
+
+Potential relationships are detected using:
+
+- Identical non-generic names across different dates.
+- Generic and named events observed on the same date.
+- Temporal proximity between generic events.
+- Possible aliases and normalized name variants.
+
+Union-Find builds connected components from these potential
+relationships. Each component is assigned to a single split.
+
+The split algorithm uses image counts as weights, a fixed
+random seed, and a greedy relative-deficit strategy.
+
+The default target distribution is 70% training, 15%
+validation, and 15% testing.
+
+These groups are conservative heuristic groups, not verified
+physical fire events.
+
+#### Generated reports
+
+The pipeline exports ten CSV files:
+
+| Report | Description |
+|---|---|
+| `candidate_event_sequences.csv` | Parsed sequence metadata |
+| `candidate_event_review.csv` | Candidate groups requiring review |
+| `potential_event_links.csv` | Potential relationships and review status |
+| `leakage_group_sequences.csv` | Sequence-to-group mapping |
+| `leakage_group_summary.csv` | Group-level statistics |
+| `dataset_manifest_grouped.csv` | Local manifest with event groups |
+| `provisional_split_sequences.csv` | Global provisional assignments |
+| `dataset_manifest_provisional_split.csv` | Local provisional assignments |
+| `global_split_summary.csv` | Global split statistics |
+| `local_split_summary.csv` | Local split statistics |
+
+Each CSV is exported atomically without overwriting existing
+files. The ten-file export is not a single atomic transaction.
+
+#### Validated inventory results
+
+| Metric | Value |
+|---|---:|
+| Valid sequences | 527 |
+| Referenced images | 40554 |
+| Candidate event groups | 312 |
+| Potential event links | 70 |
+| Conservative leakage groups | 249 |
+| Confirmed fire identifiers | 0 |
+| Detected links crossing splits | 0 |
+| Random seed | 42 |
+
+Global provisional distribution:
+
+| Split | Groups | Candidates | Sequences | Images | Percentage |
+|---|---:|---:|---:|---:|---:|
+| Train | 175 | 220 | 370 | 28333 | 69.86% |
+| Validation | 37 | 45 | 79 | 6111 | 15.07% |
+| Test | 37 | 47 | 78 | 6110 | 15.07% |
+
+Local provisional distribution:
+
+| Split | Images | Sequences | Official bbox images |
+|---|---:|---:|---:|
+| Train | 81 | 1 | 0 |
+| Validation | 0 | 0 | 0 |
+| Test | 81 | 1 | 41 |
+
+The ten generated reports were validated against experimental
+references and expected statistics.
+
+#### Automated tests
+
+Run the event pipeline tests:
+
+```bash
+python -m unittest tests.test_event_pipeline -v
+```
+
+Run the complete regression suite:
+
+```bash
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+Validated results:
+
+- Event pipeline: 30/30 tests passed.
+- Complete regression suite: 113/113 tests passed.
+- Reference report validation: 10/10 reports passed.
+- Input data and annotation preservation: passed.
+- Split reproducibility: passed.
+- Detected potential link isolation: passed.
+
+#### Scientific limitations and remaining work
+
+- Candidate events and leakage groups are provisional.
+- Potential links may incorrectly merge distinct fires or miss
+  relationships between observations of the same fire.
+- Zero detected links crossing splits does not establish
+  complete freedom from data leakage.
+- The global image counts describe inventory references,
+  not fully downloaded or verified image files.
+- Only 162 images from two sequences are currently available
+  locally.
+- The local validation split is empty.
+- Official bounding boxes are available for 41 local images.
+- Smoke presence labels remain unknown.
+- Official fire annotations must not automatically be
+  interpreted as smoke labels.
+- The split is not stratified by smoke presence.
+- Full dataset acquisition remains blocked by local storage
+  constraints.
+- Event identity verification, dataset usage rights review,
+  smoke labeling, and definitive split validation remain open.
+
+The provisional local dataset is not yet suitable for reliable
+training and evaluation of a smoke detection model.
