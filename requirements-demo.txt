@@ -4,3 +4,7 @@ fastapi==0.159.1
 uvicorn==0.54.0
 numpy==2.5.4
 httpx==0.28.1
+# Shared M2 router validates multipart uploads and detection contracts at import.
+python-multipart
+pydantic>=2
+Pillow

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:emberwatch:forecast:0.1.0-proposal",
+  "title": "Proposed M6 delivery to Role B, pending agreement",
+  "type": "object",
+  "required": ["schema_version", "contract_status", "forecast_id", "fire_event_id", "scope", "issued_for", "source_date", "forecast_type", "input_days", "calibrated", "calibration", "model", "top_drivers", "raster", "threshold", "cube_sha256", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "0.1.0-proposal"},
+    "contract_status": {"const": "proposed_for_role_b_review"},
+    "forecast_id": {"type": "string", "format": "uuid"},
+    "fire_event_id": {"type": ["string", "null"], "minLength": 1},
+    "scope": {"enum": ["country_grid", "fire_event"]},
+    "issued_for": {"type": "string", "format": "date"},
+    "source_date": {"type": "string", "format": "date"},
+    "forecast_type": {"enum": ["historical_replay", "operational"]},
+    "input_days": {"type": "integer", "minimum": 1},
+    "calibrated": {"type": "boolean"},
+    "calibration": {"type": "string", "minLength": 1},
+    "model": {"type": "string", "minLength": 1},
+    "top_drivers": {"type": "array", "items": {"type": "object", "required": ["feature", "method", "score"], "additionalProperties": false, "properties": {"feature": {"type": "string"}, "method": {"type": "string"}, "score": {"type": "number"}}}},
+    "threshold": {"type": "number", "minimum": 0, "maximum": 1},
+    "cube_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "raster": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "filename", "crs", "value", "format", "dtype", "nodata", "width", "height", "resolution_degrees", "resolution_m", "transform", "transform_order", "bounds", "bounds_order", "sha256"],
+      "properties": {
+        "path": {"type": "string", "pattern": "^/api/v1/"},
+        "filename": {"const": "probability.tif"},
+        "crs": {"const": "EPSG:4326"},
+        "value": {"const": "probability_of_fire_next_day"},
+        "format": {"const": "COG"},
+        "dtype": {"const": "float32"},
+        "nodata": {"const": -9999.0},
+        "width": {"type": "integer", "minimum": 1}, "height": {"type": "integer", "minimum": 1},
+        "resolution_degrees": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "exclusiveMinimum": 0}},
+        "resolution_m": {"type": "null"},
+        "transform": {"type": "array", "minItems": 6, "maxItems": 6, "items": {"type": "number"}},
+        "transform_order": {"type": "string"},
+        "bounds": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number"}},
+        "bounds_order": {"const": "west,south,east,north"},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    }
+  },
+  "allOf": [{"if": {"properties": {"scope": {"const": "fire_event"}}}, "then": {"properties": {"fire_event_id": {"type": "string", "minLength": 1}}}, "else": {"properties": {"fire_event_id": {"type": "null"}}}}]
+}

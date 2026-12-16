@@ -63,6 +63,12 @@ The material below documents the earlier public-data U-Net experiment and legacy
 
 ---
 
+## Current team integration
+
+Start with [the integration guide](docs/TEAM_INTEGRATION_20261216.md) for the
+combined M1/M2/M4/M5/M6 review branch, external replay assets and remaining
+acceptance work. Earlier experiment descriptions below are retained as history.
+
 ## EmberWatch M6 - Next-Day Wildfire Spread Forecasting
 
 This project predicts a 64x64 next-day fire mask from weather, terrain,

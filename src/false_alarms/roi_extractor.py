@@ -423,7 +423,11 @@ def file_identity(
         metadata.st_ino,
         metadata.st_size,
         metadata.st_mtime_ns,
-        metadata.st_ctime_ns,
+        # Windows stat() may expose creation time in st_ctime while fstat()
+        # exposes change time (Python 3.14). Birth time is consistent across
+        # both APIs; inode/device, size, mtime and content hashes remain checked.
+        (getattr(metadata, 'st_birthtime_ns', metadata.st_ctime_ns)
+         if os.name == 'nt' else metadata.st_ctime_ns),
     )
 
 
