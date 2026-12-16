@@ -22,3 +22,6 @@ artifacts/eda*/
 
 # Local copy of the generated Kaggle config (same values as artifacts/m2_run_config.json)
 artifacts/m2_yolo_kaggle.yaml
+
+# Local weights mounted into the Docker API container
+weights/

@@ -86,10 +86,13 @@ Open `http://127.0.0.1:8000/` for the built-in visual forecast dashboard.
 The Kaggle records have no geographic coordinates. The real Tunisia training
 pipeline and the first data-acquisition command are in [the Tunisia pipeline guide](docs/TUNISIA_PIPELINE.md).
 
-## EmberWatch M2 - Smoke detection (YOLO + SAHI)
+## EmberWatch M2 - Smoke detection (YOLO, full frame + alert rule)
 
 Frame-level smoke detector for tower-camera images, served by the same API:
 `POST /api/v1/detect` (upload a frame) and `GET /api/v1/alerts`.
+Retained setting (chosen on FIgLib validation 2022-2023): full frame, no SAHI tiling; an alert
+opens when 2 of the last 3 frames of a camera score >= 0.38 and closes after 10 min below 0.30
+(`src/detection/alert_rule.py`). Send the frames of one camera in time order.
 Training runs on Kaggle with `notebooks/02_m2_train_yolo_kaggle.ipynb`.
 Details, commands and design choices: [the M2 guide](docs/M2_DETECTION.md) · step-by-step explained guide in French: [M2_GUIDE_EXPLIQUE](docs/M2_GUIDE_EXPLIQUE.md).
 
@@ -98,3 +101,15 @@ Run the tests from the project root:
 ```cmd
 .venv\Scripts\python.exe -m pytest tests -q
 ```
+
+### Run the API with Docker (CPU)
+
+Put the M2 weights (`best.pt`, SHA-256 in `artifacts/m2_metrics.json`) in `weights/m2_smoke_best.pt`, then:
+
+```cmd
+docker compose up --build
+```
+
+Open http://localhost:8000/docs. `weights/` is mounted read-only and is not versioned.
+If `download.pytorch.org` is unreachable, build with `docker compose build --build-arg TORCH_INDEX=https://pypi.org/simple`
+(larger image, same code).
