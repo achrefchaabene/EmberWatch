@@ -1,0 +1,24 @@
+{
+  "alert_id": "m2-real-example-20220905-FairviewFire-bh-n-mobo-c-1662418149",
+  "camera_id": "bh-n-mobo-c",
+  "image_size": [
+    3072,
+    2048
+  ],
+  "timestamp": "2022-09-05T22:49:09Z",
+  "box": [
+    1466.0,
+    924.3,
+    1589.7,
+    1012.2
+  ],
+  "smoke_base_pixel": [
+    1527.8,
+    1011.3
+  ],
+  "location_policy": "bearing_only",
+  "ground_contact_verified": false,
+  "calibration_applicability_verified": false,
+  "smoke_base_method": "bottom-centre of the box, 1% inside (heuristic, not manually checked)",
+  "detection_status": "PENDING_CONFIRMATION"
+}

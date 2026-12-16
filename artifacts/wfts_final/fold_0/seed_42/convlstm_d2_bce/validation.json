@@ -1,0 +1,190 @@
+{
+  "name": "convlstm_d2_bce",
+  "kind": "convlstm",
+  "days": 2,
+  "loss": "bce",
+  "seconds": 30145.371775865555,
+  "calibration": {
+    "coef": 1.1197596319861873,
+    "intercept": 0.02422660925337617,
+    "threshold": 0.224334716796875
+  },
+  "raw_selection": {
+    "ap": 0.43435287790087335,
+    "f1": 0.48355374595927775,
+    "precision": 0.47016540399764806,
+    "recall": 0.49772692461862844,
+    "brier": 0.0017517583036564717,
+    "ece": 0.0005761164435247432,
+    "pixels": 123604992,
+    "positives": 306853,
+    "threshold": 0.2442474365234375,
+    "reliability": [
+      {
+        "count": 122695137,
+        "probability": 0.0011449950266806648,
+        "frequency": 0.0007283173741433615
+      },
+      {
+        "count": 363709,
+        "probability": 0.0940638812357101,
+        "frequency": 0.07482905289668389
+      },
+      {
+        "count": 154501,
+        "probability": 0.16328530502904498,
+        "frequency": 0.1499601944323985
+      },
+      {
+        "count": 94470,
+        "probability": 0.2311081977651222,
+        "frequency": 0.226780988673653
+      },
+      {
+        "count": 68710,
+        "probability": 0.298737608690724,
+        "frequency": 0.2989957793625382
+      },
+      {
+        "count": 55215,
+        "probability": 0.36557055321938425,
+        "frequency": 0.37382957529656796
+      },
+      {
+        "count": 47091,
+        "probability": 0.43200422346405887,
+        "frequency": 0.44904546516319466
+      },
+      {
+        "count": 43633,
+        "probability": 0.4970621935149137,
+        "frequency": 0.5492631723695368
+      },
+      {
+        "count": 32785,
+        "probability": 0.5652053665456674,
+        "frequency": 0.6451730974531036
+      },
+      {
+        "count": 23968,
+        "probability": 0.6312201522857707,
+        "frequency": 0.7293891855807744
+      },
+      {
+        "count": 16609,
+        "probability": 0.6975979113379265,
+        "frequency": 0.7863808778373171
+      },
+      {
+        "count": 7475,
+        "probability": 0.7599187466930785,
+        "frequency": 0.837056856187291
+      },
+      {
+        "count": 1528,
+        "probability": 0.8221015231147486,
+        "frequency": 0.8475130890052356
+      },
+      {
+        "count": 150,
+        "probability": 0.887535400390625,
+        "frequency": 0.8733333333333333
+      },
+      {
+        "count": 11,
+        "probability": 0.9433337124911222,
+        "frequency": 0.7272727272727273
+      }
+    ],
+    "metric_method": "pooled pixel histogram; 65536 bins; AP/Brier/ECE quantized"
+  },
+  "selection": {
+    "ap": 0.4343400049759773,
+    "f1": 0.48355374595927775,
+    "precision": 0.47016540399764806,
+    "recall": 0.49772692461862844,
+    "brier": 0.0017475462155678754,
+    "ece": 0.00020284937573628018,
+    "pixels": 123604992,
+    "positives": 306853,
+    "threshold": 0.224334716796875,
+    "reliability": [
+      {
+        "count": 122837834,
+        "probability": 0.0006983859152018818,
+        "frequency": 0.000792776922458597
+      },
+      {
+        "count": 283304,
+        "probability": 0.09421611700035631,
+        "frequency": 0.09524750797729648
+      },
+      {
+        "count": 126404,
+        "probability": 0.16368895807408376,
+        "frequency": 0.1767032688838961
+      },
+      {
+        "count": 79716,
+        "probability": 0.2313530568920057,
+        "frequency": 0.24854483416127252
+      },
+      {
+        "count": 59912,
+        "probability": 0.29884819507535204,
+        "frequency": 0.31421084256910137
+      },
+      {
+        "count": 48589,
+        "probability": 0.36576565196832145,
+        "frequency": 0.3849842556957336
+      },
+      {
+        "count": 41956,
+        "probability": 0.43205744168451304,
+        "frequency": 0.4507102678997045
+      },
+      {
+        "count": 39790,
+        "probability": 0.49733528238830027,
+        "frequency": 0.5416938929379241
+      },
+      {
+        "count": 30693,
+        "probability": 0.5653948604437208,
+        "frequency": 0.628742710064184
+      },
+      {
+        "count": 24189,
+        "probability": 0.6314876849252444,
+        "frequency": 0.70705692670222
+      },
+      {
+        "count": 17761,
+        "probability": 0.6982540592176206,
+        "frequency": 0.7683125950115421
+      },
+      {
+        "count": 11061,
+        "probability": 0.7621526115465074,
+        "frequency": 0.8194557454118072
+      },
+      {
+        "count": 3342,
+        "probability": 0.8245700674096957,
+        "frequency": 0.8545780969479354
+      },
+      {
+        "count": 412,
+        "probability": 0.8874009141644228,
+        "frequency": 0.8519417475728155
+      },
+      {
+        "count": 29,
+        "probability": 0.949255318477236,
+        "frequency": 0.8275862068965517
+      }
+    ],
+    "metric_method": "pooled pixel histogram; 65536 bins; AP/Brier/ECE quantized"
+  }
+}

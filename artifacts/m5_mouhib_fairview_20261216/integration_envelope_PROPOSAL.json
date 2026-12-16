@@ -1,0 +1,101 @@
+{
+  "source_alert": {
+    "schema_version": "1.0",
+    "alert_id": "m2-real-example-20220905-FairviewFire-bh-n-mobo-c-1662418149",
+    "camera_id": "bh-n-mobo-c",
+    "sequence_id": "20220905-FairviewFire-bh-n-mobo-c",
+    "t_first_detection": "2022-09-05T22:49:09Z",
+    "confidence": 0.3895,
+    "box": [
+      1466.0,
+      924.3,
+      1589.7,
+      1012.2
+    ],
+    "tiles": [
+      62,
+      63
+    ],
+    "evidence_frames": [
+      "1662418028_+00239.jpg",
+      "1662418088_+00299.jpg",
+      "1662418149_+00360.jpg"
+    ],
+    "bearing_deg": null,
+    "elevation_deg": null,
+    "location": null,
+    "status": "PENDING_CONFIRMATION",
+    "models": {
+      "M2": "yolov8s best.pt sha256:219ff762abbb764df85ccb33439055a0b7c1a58e6dea2af33ef267e669e99ec3"
+    },
+    "image_width": 3072,
+    "image_height": 2048,
+    "coordinate_frame": "original_image_pixels",
+    "inference": "full_frame_letterbox_640_no_tiling",
+    "alert_rule": {
+      "threshold": 0.38,
+      "k": 2,
+      "n": 3
+    },
+    "smoke_base_px": [
+      1527.8,
+      1011.3
+    ],
+    "smoke_base_method": "bottom-centre of the box, 1% inside (heuristic, not manually checked)",
+    "frame_file": "1662418149_+00360.jpg",
+    "frame_offset_from_ignition_min": 6.0,
+    "is_before_ignition": false,
+    "limits": "FIgLib 2022 frame; HPWREN calibration dated 2026-10-05: pose stability between 2022 and 2026 not verified."
+  },
+  "m5": {
+    "schema_version": "0.1.0-proposal",
+    "alert_id": "m2-real-example-20220905-FairviewFire-bh-n-mobo-c-1662418149",
+    "camera_id": "bh-n-mobo-c",
+    "timestamp": "2022-09-05T22:49:09Z",
+    "box": [
+      1466.0,
+      924.3,
+      1589.7,
+      1012.2
+    ],
+    "smoke_base_pixel": [
+      1527.8,
+      1011.3
+    ],
+    "azimuth_degrees": 0.07103234178228018,
+    "elevation_degrees": 0.43378935578749045,
+    "enu_ray": [
+      0.0012397123904015182,
+      0.9999705712530582,
+      0.007570980188960532
+    ],
+    "field_validated": false,
+    "approximate": true,
+    "source": "supplied detection; not independent fire ground truth",
+    "calibration_date": "20261005",
+    "calibration_applicability_verified": false,
+    "location": null,
+    "uncertainty": {
+      "kind": "sampled_sensitivity_envelope_not_confidence_region",
+      "crs": "EPSG:4326",
+      "assumed_bounds": {
+        "yaw_degrees": 1.0,
+        "pitch_degrees": 0.5,
+        "height_m": 5.0
+      },
+      "geometry": null,
+      "complete": false,
+      "confidence_level": null
+    },
+    "location_policy": "bearing_only",
+    "status": "bearing_only",
+    "reason": "Requested bearing-only review; Smoke-base ground contact not verified; Calibration applicability not verified for this capture",
+    "direction_status": "hypothetical_under_supplied_calibration",
+    "ground_contact_verified": false,
+    "smoke_base_method": "bottom-centre of the box, 1% inside (heuristic, not manually checked)",
+    "detection_status": "PENDING_CONFIRMATION"
+  },
+  "source_alert_unchanged": true,
+  "contract_status": "proposal_pending_role_b_review",
+  "synthetic_detection": false
+}

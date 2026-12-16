@@ -1,0 +1,23 @@
+{
+  "protocol_version": "emberwatch-wfts-1",
+  "fold_ids": [0],
+  "seeds": [42],
+  "input_days": [1, 2, 3, 5],
+  "losses": ["bce", "focal", "dice", "tversky"],
+  "reference_days": 5,
+  "reference_loss": "bce",
+  "max_epochs": 30,
+  "patience": 5,
+  "batch_size": 4,
+  "crop_size": 128,
+  "learning_rate": 0.001,
+  "filters": 16,
+  "lr_train_pixels": 1000000,
+  "evaluation_bins": 65536,
+  "inference_tile": 256,
+  "inference_halo": 64,
+  "upstream_commit": "f62dc49f2c2a6d249c071533ae5340c0d01bfb95",
+  "archive_size": 48359369821,
+  "archive_md5": "dc1a04e63ccc70037b277d585b8fe761",
+  "archive_url": "https://zenodo.org/api/records/8006177/files/WildfireSpreadTS.zip/content"
+}

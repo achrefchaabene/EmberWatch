@@ -1,0 +1,43 @@
+{
+  "split": "2023 H2 selection; not test",
+  "baseline_ap": 0.1200190315107619,
+  "method": "Joint row/cell permutation within eligible Tunisia cells for each feature group, 3 repetitions; correlated-feature caveat",
+  "groups": {
+    "previous_fire": {
+      "ap_drop_mean": 0.07207637043722732,
+      "ap_drop_std": 0.0008759058599280077,
+      "repeats": [
+        0.07232883574705572,
+        0.07300038183189601,
+        0.07089989373273023
+      ]
+    },
+    "weather": {
+      "ap_drop_mean": 0.050515015690542266,
+      "ap_drop_std": 0.008967838181107093,
+      "repeats": [
+        0.043160515467456834,
+        0.0452442672931859,
+        0.06314026431098409
+      ]
+    },
+    "terrain": {
+      "ap_drop_mean": 0.05188520986756337,
+      "ap_drop_std": 0.0008725314195928238,
+      "repeats": [
+        0.051907256752116035,
+        0.050805728626201765,
+        0.05294264422437231
+      ]
+    },
+    "landcover": {
+      "ap_drop_mean": 0.0832038876347338,
+      "ap_drop_std": 0.005347281921019842,
+      "repeats": [
+        0.08103651071294793,
+        0.09056188831876968,
+        0.07801326387248379
+      ]
+    }
+  }
+}

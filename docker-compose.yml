@@ -1,0 +1,19 @@
+# Start the API:  docker compose up --build
+# Then open http://localhost:8000/docs
+services:
+  api:
+    build: .
+    image: emberwatch-api
+    ports:
+      - "8000:8000"
+    environment:
+      # Retained M2 setting: full frame (no SAHI); the alert rule is fixed in src/detection/alert_rule.py
+      EMBERWATCH_TILING: "0"
+      EMBERWATCH_DETECTOR_CONF: "0.05"
+    volumes:
+      # Put best.pt here as weights/m2_smoke_best.pt (not in git, see artifacts/m2_metrics.json for its SHA-256)
+      - ./weights:/app/weights:ro
+      # Historical replay fixtures/terrain restored from the separate READY pack.
+      - ./artifacts:/app/artifacts:ro
+      - ./data:/app/data:ro
+    restart: unless-stopped

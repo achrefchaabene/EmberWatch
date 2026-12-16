@@ -1,0 +1,7 @@
+{
+  "status": "completed",
+  "fold_id": 0,
+  "seed": 42,
+  "acceptance_beats_persistence_and_lr": true,
+  "note": "One configured fold/seed; no paper-equivalent 12-fold claim. Quantized pooled pixel AP."
+}

@@ -1,0 +1,27 @@
+{
+  "horizontal_crs": "EPSG:4326",
+  "vertical_datum": "EGM96",
+  "units": "metres",
+  "product": "Mapzen/Tilezen Skadi blended terrain, not necessarily pure SRTM",
+  "format_source": "https://github.com/tilezen/joerd/blob/master/docs/formats.md",
+  "files": [
+    {
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/skadi/N33/N33W117.hgt.gz",
+      "path": "data\\raw\\hpwren\\terrain\\N33W117.hgt.gz",
+      "bytes": 13253010,
+      "sha256": "6ac4cdc3de9d74ae685427bc56c60e1d4ac19695d5bd0d053c57fcde911056e0"
+    },
+    {
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/skadi/N33/N33W118.hgt.gz",
+      "path": "data\\raw\\hpwren\\terrain\\N33W118.hgt.gz",
+      "bytes": 9194990,
+      "sha256": "4fd9478fe30c6cdee124dab6b8ee9bec753e4a5e35c3ff8e66384b017739b376"
+    },
+    {
+      "url": "https://www.hpwren.ucsd.edu/cameras/landmarks.js",
+      "path": "artifacts\\hpwren\\landmarks_source.js",
+      "bytes": 1271497,
+      "sha256": "5706df2d91bb78a74b43317c72b4a04f3aedcc325530500863ae492e5dae31fa"
+    }
+  ]
+}

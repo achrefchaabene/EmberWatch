@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-16",
+  "passed": 80,
+  "failed": 0,
+  "skipped": 0,
+  "new_restriction_tests": 5,
+  "api_mode": "TestClient local application",
+  "real_example_received": true,
+  "ground_location_emitted": false,
+  "field_accuracy_established": false,
+  "shared_contract_frozen": false,
+  "message_sent": false
+}

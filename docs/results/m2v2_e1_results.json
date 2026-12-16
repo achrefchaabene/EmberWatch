@@ -1,0 +1,55 @@
+{
+  "experiment": "E1: v1 best.pt + FIgLib 2016-2021 tower negatives, fine-tuned 30 epochs, lr0 0.001",
+  "negatives": {
+    "total": 2368,
+    "hard": 478,
+    "random": 1890,
+    "sequences": 316,
+    "cameras": 99
+  },
+  "dfire_hpwren_test_guard": {
+    "v1": {
+      "mAP50": 0.8441,
+      "mAP50_95": 0.5272
+    },
+    "v2_e1": {
+      "mAP50": 0.8365,
+      "mAP50_95": 0.5193
+    }
+  },
+  "validation_v1_retained": {
+    "thr": 0.38,
+    "rule": "2/3",
+    "seq_f1": 0.771,
+    "seq_false_alarm": 0.0,
+    "detected": 0.627,
+    "median_ttd_min": 11.0
+  },
+  "validation_choice": {
+    "model": "v2_e1_best",
+    "thr": 0.3,
+    "rule": "1/1",
+    "seq_f1": 0.731,
+    "seq_false_alarm": 0.0,
+    "detected": 0.576,
+    "median_ttd_min": 10.99
+  },
+  "test_once": {
+    "v1_retained_0.38_2of3": {
+      "thr": 0.38,
+      "rule": "2/3",
+      "seq_f1": 0.832,
+      "seq_false_alarm": 0.053,
+      "detected": 0.75,
+      "median_ttd_min": 10.99
+    },
+    "v2_chosen_v2_e1_best_0.3_1/1": {
+      "thr": 0.3,
+      "rule": "1/1",
+      "seq_f1": 0.822,
+      "seq_false_alarm": 0.066,
+      "detected": 0.743,
+      "median_ttd_min": 9.05
+    }
+  }
+}

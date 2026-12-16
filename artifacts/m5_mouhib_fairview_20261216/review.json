@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-16",
+  "source": "Mouhib supplied ZIP and GitHub branch snapshots",
+  "original_image_sha256": "185c6a8605933f79259e89b41b82d949779dd491232fc61d499efe9c737d5c09",
+  "scores": 80,
+  "pre_ignition_frames": 39,
+  "pre_ignition_alerts": 0,
+  "rule_mismatches": [],
+  "rule": "score >= 0.38 in at least 2 of last 3 rows; no spatial-consistency audit",
+  "first_alert_timestamp": "2022-09-05T22:49:09Z",
+  "delay_seconds": 360,
+  "metrics_weight_hash": "219ff762abbb764df85ccb33439055a0b7c1a58e6dea2af33ef267e669e99ec3",
+  "dfire_dhash_disjoint": {
+    "images": 3262,
+    "map50": 0.8397,
+    "map50_95": 0.5364,
+    "precision": 0.8295,
+    "recall": 0.7959
+  },
+  "api_testclient_status": 200,
+  "m5_status": "bearing_only",
+  "hypothetical_bearing_degrees": 0.07103234178228018,
+  "hypothetical_elevation_degrees": 0.43378935578749045,
+  "human_status_preserved": "PENDING_CONFIRMATION",
+  "accepted_field_reference": false,
+  "notes": [
+    "Scores audited as supplied, weights/detector were not re-executed",
+    "Fixed-grid tile references 62/63 are compatible with no tiled inference; no inverse transform needed",
+    "Two evidence frame names are supplied but their JPEG files are absent from this ZIP",
+    "Bottom-box heuristic is unreviewed; plume emergence over ridge is not ground ignition",
+    "2026 calibration cannot be claimed valid for 2022 without independent pose evidence",
+    "Direction is hypothetical, not a measured accurate azimuth",
+    "No M3 aggregate F1/mean time-to-detection/false-alarms-per-camera-day claim from one validation sequence",
+    "No full Role B dashboard integration or M5 acceptance claimed"
+  ]
+}

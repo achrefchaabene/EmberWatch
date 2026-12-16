@@ -1,0 +1,18 @@
+{
+  "source_archive": "EmberWatch_WFTS_results.zip",
+  "sha256": "51c724a3765d35a2b71c2e8e876985e125270e2b40935efcc58e690957aca5b2",
+  "fold_id": 0,
+  "seed": 42,
+  "validation_experiments": 10,
+  "test_models": 4,
+  "selected_temporal": "convlstm_d5_bce",
+  "observed_beats_persistence_and_lr": true,
+  "metric_method": "Pooled pixel histogram with 65536 probability bins; AP/Brier/ECE quantized",
+  "limitations": [
+    "Single fold and seed; no 12-fold replication or uncertainty estimate.",
+    "Project architecture/preprocessing differ from the published paper.",
+    "Scores describe satellite detection labels, not burned-perimeter or field accuracy.",
+    "ECE is dominated by a rare-event background; inspect reliability support.",
+    "Overall Role C acceptance and team delivery remain separate."
+  ]
+}

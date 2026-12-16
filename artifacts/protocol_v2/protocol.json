@@ -1,0 +1,95 @@
+{
+  "label_audit": {
+    "accepted": 11713,
+    "rejected": {
+      "not_presumed_vegetation_fire": 9124,
+      "below_confidence": 1909,
+      "outside_country_polygon": 0
+    },
+    "label_policy": "type 0 presumed vegetation fire only",
+    "spatial_policy": "exact Tunisia polygon membership before rasterisation",
+    "product_versions": [
+      "2"
+    ],
+    "source": "https://modaps.modaps.eosdis.nasa.gov/services/about/products/viirs-land-c2-nrt/vj214imgtdl_nrt.html",
+    "version_caveat": "The CSV Version column is 2. This alone does not establish whether the export is affected by the NASA-reported Collection-2 processing versions 1/2 Type-field issue. Verify archive processing provenance; inferred type 0 is not independent ground truth."
+  },
+  "periods": {
+    "train": [
+      "2019-01-01",
+      "2022-12-31"
+    ],
+    "calibration": [
+      "2023-01-01",
+      "2023-06-30"
+    ],
+    "selection": [
+      "2023-07-01",
+      "2023-12-31"
+    ],
+    "test": [
+      "2024-01-01",
+      "2025-12-31"
+    ]
+  },
+  "features": [
+    "prev_fire_mask",
+    "temperature_mean_c",
+    "temperature_max_c",
+    "temperature_min_c",
+    "relative_humidity_mean_pct",
+    "wind_u_mean_mps",
+    "wind_v_mean_mps",
+    "wind_speed_mean_mps",
+    "wind_speed_max_mps",
+    "precipitation_sum_mm",
+    "elevation_m",
+    "coarse_slope_degrees",
+    "tree_cover_fraction",
+    "shrubland_fraction",
+    "grassland_fraction",
+    "cropland_fraction",
+    "built_up_fraction",
+    "bare_sparse_fraction",
+    "water_fraction",
+    "wetland_fraction"
+  ],
+  "mask": "is_tunisia_cell == 1",
+  "sequence_length": 3,
+  "seed": 42,
+  "test_status": "Previously inspected test; comparative development evidence, not a new blind test.",
+  "splits": {
+    "train": {
+      "samples": 1458,
+      "source_start": "2019-01-03",
+      "source_end": "2022-12-30",
+      "target_end": "2022-12-31"
+    },
+    "calibration": {
+      "samples": 180,
+      "source_start": "2023-01-01",
+      "source_end": "2023-06-29",
+      "target_end": "2023-06-30"
+    },
+    "selection": {
+      "samples": 183,
+      "source_start": "2023-07-01",
+      "source_end": "2023-12-30",
+      "target_end": "2023-12-31"
+    },
+    "test": {
+      "samples": 730,
+      "source_start": "2024-01-01",
+      "source_end": "2025-12-30",
+      "target_end": "2025-12-31"
+    }
+  },
+  "limitations": [
+    "FIRMS detections are not burned perimeters; non-detection is not confirmed absence.",
+    "FIRMS type 0 is inferred, not ground truth; verify processing provenance against NASA Type-field notices.",
+    "WorldCover 2021 is static, including for 2019-2020; retrospective covariate.",
+    "ERA5 is retrospective; full-day inputs require end-of-day availability.",
+    "Coarse 0.25-degree grid; country mask is not a forest-fire classification."
+  ],
+  "cube_sha256": "8c593357c358afa0081186372c4e06b998b3a19b9e50b5b874d709a46276813b"
+}
