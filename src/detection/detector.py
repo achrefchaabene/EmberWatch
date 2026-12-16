@@ -1,9 +1,15 @@
-"""M2 frame-level smoke detector: YOLO + SAHI tiled inference.
+"""M2 frame-level smoke detector: YOLO on the full frame (retained), SAHI tiling optional.
 
 Why tiling: tower-camera panoramas are high resolution (e.g. 3072x2048) and early
 smoke is a few dozen pixels wide. Resizing the whole frame to 640 px erases it.
 SAHI cuts the frame into overlapping tiles, runs YOLO on each tile, then merges the
 boxes back into original-frame pixels (the contract's box convention).
+
+Retained setting since the FIgLib validation (2022-2023): NO tiling. On real tower
+sequences SAHI 640 raised false alarms on 56 % of sequences (haze and clouds look like
+smoke once magnified) against 5 % for the full frame, which is also 6x faster.
+Tiling stays available (use_tiling=True) for experiments. Boxes are in original pixels
+in both modes.
 """
 
 from __future__ import annotations
@@ -33,10 +39,10 @@ class SmokeDetector:
     def __init__(
         self,
         weights: str | Path,
-        conf: float = 0.25,
+        conf: float = 0.05,
         slice_size: int = 640,
         overlap: float = 0.2,
-        use_tiling: bool = True,
+        use_tiling: bool = False,
         device: str = "cpu",
         global_pass: bool = True,
     ) -> None:

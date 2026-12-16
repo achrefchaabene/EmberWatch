@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
+from src.api import detection_routes
 from src.api.detection_routes import get_detector
 from src.api.main import app
 from src.detection.contract import Detection
@@ -35,16 +36,33 @@ def _client(found: bool) -> TestClient:
     return TestClient(app)
 
 
-def test_detect_creates_pending_alert():
+@pytest.fixture(autouse=True)
+def _fresh_rule():
+    # The alert rule keeps per-camera memory between requests: start each test clean.
+    detection_routes._rule.reset()
+    detection_routes._last_frames.clear()
+    yield
+
+
+def test_detect_creates_pending_alert_on_second_frame():
     client = _client(found=True)
-    r = client.post("/api/v1/detect", files={"image": ("t0.png", _png(), "image/png")}, data={"camera_id": "CAM-03"})
+    post = lambda name: client.post(  # noqa: E731
+        "/api/v1/detect", files={"image": (name, _png(), "image/png")}, data={"camera_id": "CAM-03"}
+    )
+    first = post("t0.png").json()
+    assert first["alert"] is None and first["rule"]["hit"] and not first["rule"]["active"]
+    r = post("t1.png")
     assert r.status_code == 200
     body = r.json()
     assert body["image_size"] == [1000, 600]
+    assert body["rule"]["new_alert"] and body["rule"]["rule"]["k"] == 2
     assert body["alert"]["status"] == "PENDING_CONFIRMATION"
     assert body["alert"]["camera_id"] == "CAM-03"
     assert body["alert"]["tiles"] == [1, 2]
+    assert body["alert"]["evidence_frames"] == ["t0.png", "t1.png"]
     assert client.get("/api/v1/alerts").json()[0]["alert_id"] == body["alert"]["alert_id"]
+    # Same plume on the next frame: no second alert (one alert per episode).
+    assert post("t2.png").json()["alert"] is None
 
 
 def test_detect_without_smoke_returns_no_alert():

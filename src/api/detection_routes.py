@@ -18,6 +18,7 @@ from pathlib import Path
 import numpy as np
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
+from src.detection.alert_rule import AlertRule
 from src.detection.contract import Alert, Detection, build_alert
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -26,6 +27,8 @@ MAX_ALERTS = 200  # in-memory history size
 
 router = APIRouter(prefix="/api/v1", tags=["detection"])
 _alerts: deque[Alert] = deque(maxlen=MAX_ALERTS)
+_rule = AlertRule()  # retained rule: 2 of 3 frames >= 0.38 to enter, 10 min < 0.30 to exit
+_last_frames: dict[str, deque] = {}  # last frame names per camera (alert evidence)
 
 
 @lru_cache(maxsize=1)
@@ -39,9 +42,12 @@ def get_detector():
         )
     from src.detection.detector import SmokeDetector
 
+    # Retained setting (FIgLib validation 2022-2023): full frame, no SAHI tiling.
+    # conf is only a recording floor; the alert threshold (0.38) lives in AlertRule.
     return SmokeDetector(
         weights,
-        conf=float(os.environ.get("EMBERWATCH_DETECTOR_CONF", 0.25)),
+        conf=float(os.environ.get("EMBERWATCH_DETECTOR_CONF", 0.05)),
+        use_tiling=os.environ.get("EMBERWATCH_TILING", "0") == "1",
         device=os.environ.get("EMBERWATCH_DEVICE", "cpu"),
     )
 
@@ -66,30 +72,42 @@ async def detect(
     timestamp: str | None = Form(None, description="Frame time, UTC ISO-8601"),
     detector=Depends(get_detector),
 ) -> dict:
-    """Detect smoke on one frame. Returns all boxes + an alert if smoke was found.
+    """Detect smoke on one frame and apply the retained alert rule for this camera.
 
-    Single-frame alerts are the M2 baseline; M3 will add the k-of-n persistence rule.
+    Frames of one camera must be sent in time order (one per minute for HPWREN).
+    An alert is created only on the rising edge of the rule (2 of the last 3 frames
+    with a score >= 0.38), once per episode; the episode ends after 10 min below 0.30.
     The alert is always PENDING_CONFIRMATION (human confirmation, principle P1).
     """
     frame = _decode_image(await image.read())
     h, w = frame.shape[:2]
     detections: list[Detection] = detector.predict(frame)
-    alert = build_alert(
-        detections,
-        camera_id=camera_id,
-        image_w=w,
-        image_h=h,
-        model_version=detector.model_version,
-        frame_name=image.filename,
-        timestamp=timestamp,
-    )
-    if alert:
-        _alerts.append(alert)
+    score = detections[0].confidence if detections else 0.0  # predict() sorts by confidence
+    decision = _rule.update(camera_id, score, timestamp)
+    names = _last_frames.setdefault(camera_id, deque(maxlen=3))
+    if image.filename:
+        names.append(image.filename)
+
+    alert = None
+    if decision.new_alert:
+        alert = build_alert(
+            detections,
+            camera_id=camera_id,
+            image_w=w,
+            image_h=h,
+            model_version=detector.model_version,
+            frame_name=image.filename,
+            timestamp=timestamp,
+        )
+        if alert:
+            alert.evidence_frames = list(names)
+            _alerts.append(alert)
     return {
         "camera_id": camera_id,
         "image_size": [w, h],
         "model": detector.model_version,
         "detections": [d.model_dump() for d in detections],
+        "rule": decision.as_dict(),
         "alert": alert.model_dump() if alert else None,
     }
 
