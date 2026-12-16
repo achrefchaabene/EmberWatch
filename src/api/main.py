@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Body
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
+from src.api.detection_routes import router as detection_router
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -15,6 +16,7 @@ FORECAST_PATH = PROJECT_ROOT / "artifacts" / "forecast_sample.json"
 TUNISIA_FORECAST_PATH = PROJECT_ROOT / "artifacts" / "tunisia_forecast_latest.json"
 
 app = FastAPI(title="EmberWatch Forecast API", version="1.0.0")
+app.include_router(detection_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  # Tighten this to the dashboard domain before deployment.

@@ -12,6 +12,7 @@ data/processed/
 # Model weights are published separately from the source repository.
 artifacts/*.keras
 
+<<<<<<< HEAD
 # Portable model weights and pixel-level evaluation caches.
 artifacts/protocol_v2/*.weights.npz
 artifacts/protocol_v2/*_test_scores.npz
@@ -37,3 +38,18 @@ artifacts/wfts_final/**/*.pt
 artifacts/wfts_final/**/*.npz
 artifacts/role_c_delivery/
 docs/final_report_qa/
+=======
+# M2 detection: training runs and weights are not versioned
+runs/
+*.pt
+
+# Generated on Kaggle by the notebook (EDA-adjusted copy of m2_yolo.yaml)
+configs/m2_yolo_kaggle.yaml
+artifacts/eda*/
+
+# Local copy of the generated Kaggle config (same values as artifacts/m2_run_config.json)
+artifacts/m2_yolo_kaggle.yaml
+
+# Local weights mounted into the Docker API container
+weights/
+>>>>>>> origin/m2-detection

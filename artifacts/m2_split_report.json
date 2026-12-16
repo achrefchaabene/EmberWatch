@@ -1,0 +1,81 @@
+{
+  "seed": 42,
+  "sources": {
+    "dfire": {
+      "images": 21527,
+      "smoke_class_id": 0,
+      "smoke_class_id_from_yaml": 0,
+      "images_per_class": {
+        "0": 10525,
+        "1": 5822
+      },
+      "expected_from_readme": {
+        "smoke": 10525,
+        "fire": 5822
+      }
+    },
+    "hpwren": {
+      "images": 737,
+      "smoke_class_id": 0,
+      "grouping": {
+        "method": "visual similarity (dHash, hamming <= 6)",
+        "groups": 21,
+        "largest_group": 102,
+        "largest_group_share": 0.138
+      }
+    }
+  },
+  "removed_cross_split_duplicates": {
+    "val": 0,
+    "test": 0
+  },
+  "splits": {
+    "train": {
+      "images": 14663,
+      "boxes": 8329,
+      "negatives": 7228,
+      "dropped_invalid_boxes": 6
+    },
+    "val": {
+      "images": 3198,
+      "boxes": 1854,
+      "negatives": 1549,
+      "dropped_invalid_boxes": 1
+    },
+    "test": {
+      "images": 4403,
+      "boxes": 2408,
+      "negatives": 2225,
+      "dropped_invalid_boxes": 4
+    }
+  },
+  "per_source_splits": {
+    "train": {
+      "dfire": 14122,
+      "hpwren": 541
+    },
+    "val": {
+      "dfire": 3099,
+      "hpwren": 99
+    },
+    "test": {
+      "dfire": 4306,
+      "hpwren": 97
+    }
+  },
+  "leakage": {
+    "train&val": {
+      "shared_events": 0,
+      "shared_images": 0
+    },
+    "train&test": {
+      "shared_events": 0,
+      "shared_images": 0
+    },
+    "val&test": {
+      "shared_events": 0,
+      "shared_images": 0
+    },
+    "leakage_free": true
+  }
+}
