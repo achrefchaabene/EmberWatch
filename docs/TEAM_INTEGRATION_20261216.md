@@ -3,6 +3,18 @@
 This branch combines Role C commit `38bac65`, Role B `267c571`, and M2
 `3c3fd17`. It targets `main` as a draft for team review.
 
+PR: https://github.com/achrefchaabene/EmberWatch/pull/2
+
+## Observed validation, 16 December 2026
+
+The combined suite completed locally: **1113 passed, 10 skipped, 5 warnings**,
+with 532 passing subtests, in 67.65 seconds. The 17 Role C API acceptance checks
+also passed. These results use Windows/Python 3.14, the existing environment and
+the external assets described below; they are not GitHub Actions or a fresh
+environment installation result. The complete console summary is retained in
+`artifacts/team_integration_20261216/pytest.log`. Skipped tests are not counted
+as validated behavior. Docker build and final platform acceptance were not run.
+
 ## What is connected
 
 - M1 FIgLib metadata, event splits and ingestion; M4 annotation/mining/export.
