@@ -15,3 +15,10 @@ rasterio
 requests
 scipy
 jsonschema
+
+# FIgLib data ingestion - Role B
+pandas
+Pillow
+requests
+beautifulsoup4
+tqdm
