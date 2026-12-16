@@ -1,0 +1,4 @@
+{
+  "model": "convlstm",
+  "rule": "Highest 2023 H2 selection AP among CNN and ConvLSTM; test not used for selection"
+}

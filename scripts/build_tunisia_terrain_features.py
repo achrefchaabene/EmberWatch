@@ -1,6 +1,7 @@
 """Create coarse elevation and slope features aligned with the Tunisia ERA5 grid.
 
-SRTM 1-arc-second HGT tiles are sampled at ERA5 cell centres.  The resulting
+Mapzen/Tilezen Skadi blended 1-arc-second HGT tiles are sampled at ERA5 cell centres.
+The provider URL does not establish a pure SRTM source. The resulting
 slope is deliberately a *coarse 0.25-degree terrain gradient*, not a 30-m
 slope product.  It is appropriate for the first local ERA5-grid baseline.
 """
@@ -26,7 +27,7 @@ HGT_SIZE = 3601
 
 
 def parse_arguments() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Build Tunisia ERA5-grid elevation and slope features from SRTM.")
+    parser = argparse.ArgumentParser(description="Build Tunisia ERA5-grid elevation and slope features from Skadi blended HGT.")
     parser.add_argument("--reference-era5", type=Path, default=REFERENCE_ERA5)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument(
@@ -126,7 +127,8 @@ def main() -> None:
             "title": "Tunisia static terrain features aligned to native ERA5 grid",
             "crs": "EPSG:4326",
             "spatial_resolution": "0.25 degrees",
-            "elevation_source": "AWS Terrain Tiles SRTM HGT, sampled at ERA5 cell centres",
+            "elevation_source": "Mapzen/Tilezen Skadi blended HGT, sampled at ERA5 cell centres; not established as pure SRTM",
+            "vertical_datum": "EGM96 metres according to Skadi format documentation",
             "slope_definition": "Terrain gradient computed from the 0.25-degree sampled elevation grid",
             "caveat": "This product includes the full buffered ERA5 rectangle and is not yet clipped to a Tunisia land boundary.",
         },
@@ -137,7 +139,7 @@ def main() -> None:
     terrain.to_netcdf(args.output, encoding={name: {"zlib": True, "complevel": 4} for name in terrain.data_vars})
 
     print(f"Grid: {len(latitudes)} lat x {len(longitudes)} lon")
-    print(f"SRTM tiles used: {len(samples_by_tile)}")
+    print(f"Skadi HGT tiles used: {len(samples_by_tile)}")
     print(f"Elevation min/max: {elevation.min():.1f} / {elevation.max():.1f} m")
     print(f"Slope min/max: {slope_degrees.min():.2f} / {slope_degrees.max():.2f} degrees")
     print(f"Saved: {args.output}")

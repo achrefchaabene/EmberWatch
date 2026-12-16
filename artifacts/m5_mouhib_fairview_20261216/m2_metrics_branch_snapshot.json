@@ -1,0 +1,65 @@
+{
+  "weights": "/kaggle/input/notebooks/mouhibsouri/emberwatch-m2-yolo-smoke/EmberWatch/runs/detect/runs/m2/yolo_smoke/weights/best.pt",
+  "weights_sha256": "219ff762abbb764df85ccb33439055a0b7c1a58e6dea2af33ef267e669e99ec3",
+  "dataset": "/kaggle/working/m2_smoke/data.yaml",
+  "split": "test",
+  "metric_inference": "ultralytics_full_frame_without_sahi",
+  "dhash_diagnostic": {
+    "enabled": true,
+    "references": [
+      "train",
+      "val"
+    ],
+    "proves_camera_or_event_holdout": false
+  },
+  "test": {
+    "all": {
+      "images": 4403,
+      "map50": 0.8441,
+      "map50_95": 0.5272,
+      "precision": 0.8284,
+      "recall": 0.8059
+    },
+    "dfire": {
+      "images": 4306,
+      "map50": 0.8393,
+      "map50_95": 0.5265,
+      "precision": 0.8248,
+      "recall": 0.8014
+    },
+    "hpwren": {
+      "images": 97,
+      "map50": 0.9728,
+      "map50_95": 0.5533,
+      "precision": 0.9425,
+      "recall": 0.9072
+    },
+    "dfire_dhash_disjoint": {
+      "images": 3262,
+      "map50": 0.8397,
+      "map50_95": 0.5364,
+      "precision": 0.8295,
+      "recall": 0.7959
+    }
+  },
+  "meets_mvp": true,
+  "meets_stretch": true,
+  "target_domain_meets_mvp": true,
+  "throughput_status": "completed",
+  "throughput": [
+    {
+      "tiling": false,
+      "frames": 20,
+      "ms_per_frame": 18.0
+    },
+    {
+      "tiling": true,
+      "frames": 20,
+      "ms_per_frame": 109.8
+    }
+  ],
+  "hardware": {
+    "device": "0",
+    "machine": "x86_64"
+  }
+}

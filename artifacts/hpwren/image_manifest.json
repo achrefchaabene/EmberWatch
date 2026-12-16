@@ -1,0 +1,14 @@
+{
+  "camera_id": "bh-n-mobo-c",
+  "url": "https://cdn.hpwren.ucsd.edu/MTA/bh-n-mobo-c/large/20261005/Q5/1791232204.jpg",
+  "capture_timestamp_utc_from_archive_filename": "2026-10-05T20:30:04+00:00",
+  "archive_block_date": "20261005",
+  "archive_quarter": 5,
+  "width": 3072,
+  "height": 2048,
+  "sha256": "360e21b20eb6373d318f65ace185e9f0f992384cb756a8d0514178e3202e92d3",
+  "image_path": "artifacts/hpwren/boucher_hill_north.jpg",
+  "calibration_date": "20261005",
+  "calibration_historical_applicability_verified": false,
+  "field_validated": false
+}

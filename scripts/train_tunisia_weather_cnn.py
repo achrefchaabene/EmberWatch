@@ -217,4 +217,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit("Legacy all-hotspot workflow retired. Use scripts/run_tunisia_protocol.py; see docs/LEGACY_EXPERIMENTS.md.")

@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-15",
+  "python_unittest_discover": {
+    "passed": 71,
+    "failed": 0,
+    "skipped": 0
+  },
+  "new_reference_gate_tests": 11,
+  "draft_annotation_rejected_before_scoring": true,
+  "hpwren_software_tests_in_suite": 9,
+  "ui_checks_file": "artifacts/m5_usgs_review/ui_checks.json",
+  "accepted_angular_references": 0,
+  "accepted_ground_references": 0,
+  "field_validated": false,
+  "calibration_or_model_weights_changed": false
+}

@@ -125,7 +125,7 @@ def main() -> None:
         crs="EPSG:4326",
         spatial_resolution="0.25 degrees native ERA5 grid",
         temporal_coverage=f"{TRAIN_START} through {TEST_END}",
-        fire_source="NASA FIRMS VIIRS S-NPP accepted nominal/high confidence detections",
+        fire_source="NASA FIRMS VIIRS S-NPP nominal/high confidence type-0 presumed vegetation fires, inside Tunisia polygon",
         terrain_source="AWS Terrain Tiles SRTM HGT sampled at ERA5 cell centres",
         landcover_source="ESA WorldCover 2021 v200 class fractions aggregated to the ERA5 grid",
         boundary_source="Natural Earth Admin 0 country boundary; training/evaluation use cells at least 50 percent inside Tunisia.",

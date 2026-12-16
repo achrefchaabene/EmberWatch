@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -18,6 +19,9 @@ from sklearn.metrics import (
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT))
+from src.data.tunisia_protocol import indices
+
 DEFAULT_CUBE = PROJECT_ROOT / "data" / "processed" / "tunisia" / "tunisia_fire_weather_cube_era5_025.nc"
 DEFAULT_OUTPUT = PROJECT_ROOT / "artifacts" / "tunisia_persistence_baseline.json"
 
@@ -36,9 +40,11 @@ def main() -> None:
 
     dataset = xr.open_dataset(args.cube)
     test = dataset.sel(valid_time=slice("2024-01-01", "2025-12-31"))
+    test = dataset.isel(valid_time=indices(dataset, "test", sequence_length=3))
     available = test.target_is_available.values.astype(bool)
-    targets = test.next_fire_mask.values[available].reshape(-1).astype(np.int8)
-    scores = test.prev_fire_mask.values[available].reshape(-1).astype(np.float32)
+    mask = test.is_tunisia_cell.values.astype(bool)
+    targets = test.next_fire_mask.values[available][:, mask].reshape(-1).astype(np.int8)
+    scores = test.prev_fire_mask.values[available][:, mask].reshape(-1).astype(np.float32)
     predictions = (scores >= 0.5).astype(np.int8)
 
     precision, recall, thresholds = precision_recall_curve(targets, scores)
@@ -61,7 +67,7 @@ def main() -> None:
         "best_f1": float(f1_values[best_index]),
         "best_threshold": best_threshold,
         "definition": "Predict next-day fire mask using the current-day FIRMS fire mask.",
-        "caveat": "Evaluation uses the full buffered ERA5 rectangle; a Tunisia land mask will be added in a later refinement.",
+        "caveat": "Evaluation uses is_tunisia_cell == 1, matching protocol_v1. FIRMS detections are not burned-area perimeters.",
     }
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

@@ -1,7 +1,7 @@
 """Validate and prepare NASA FIRMS VIIRS detections for the Tunisia pipeline.
 
-The script uses only the Python standard library so the first real-data stage
-can begin as soon as the user downloads a FIRMS CSV from NASA.
+Default labels retain only presumed vegetation fires (type 0) and require
+exact Tunisia polygon membership. The raw NASA export remains unchanged.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.data.firms_labels import is_presumed_vegetation
 from configs.tunisia import TUNISIA_BBOX, TEST_END, TRAIN_START
 
 
@@ -37,6 +38,7 @@ def parse_arguments() -> argparse.Namespace:
         default=PROJECT_ROOT / "data" / "processed" / "tunisia",
         help="Directory for cleaned label outputs",
     )
+    parser.add_argument("--include-nonvegetation", action="store_true", help="Explicit legacy all-hotspot mode; never use for vegetation-fire claims")
     parser.add_argument("--min-confidence", default="nominal", choices=["low", "nominal", "high"])
     return parser.parse_args()
 
@@ -62,6 +64,8 @@ def main() -> None:
     with args.input.open(encoding="utf-8-sig", newline="") as source:
         reader = csv.DictReader(source)
         required = {"latitude", "longitude", "acq_date", "confidence"}
+        if not args.include_nonvegetation:
+            required.add("type")
         missing = required - set(reader.fieldnames or [])
         if missing:
             raise ValueError(f"FIRMS CSV is missing columns: {', '.join(sorted(missing))}")
@@ -84,6 +88,10 @@ def main() -> None:
                 rejected["outside_project_period"] += 1
                 continue
 
+            if not args.include_nonvegetation and not is_presumed_vegetation(row.get("type", "")):
+                rejected["not_presumed_vegetation_fire"] += 1
+                continue
+
             row["latitude"] = f"{latitude:.6f}"
             row["longitude"] = f"{longitude:.6f}"
             kept_rows.append(row)
@@ -100,6 +108,25 @@ def main() -> None:
                     "geometry": {"type": "Point", "coordinates": [longitude, latitude]},
                 }
             )
+
+    from src.geospatial.boundaries import contains_points
+    boundary_path = PROJECT_ROOT / "data/raw/tunisia/boundaries/naturalearth_admin0_countries_10m.geojson"
+    if not boundary_path.exists():
+        raise FileNotFoundError("Build/download the Tunisia country boundary before preparing labels")
+    collection = json.loads(boundary_path.read_text(encoding="utf-8"))
+    geometry = next(f["geometry"] for f in collection["features"] if f["properties"].get("ADM0_A3") == "TUN" or f["properties"].get("ISO_A3") == "TUN")
+    inside = contains_points(geometry, [[float(r["longitude"]), float(r["latitude"])] for r in kept_rows])
+    rejected["outside_country_polygon"] += int((~inside).sum())
+    kept_rows = [r for r, valid in zip(kept_rows, inside) if valid]
+    features = [f for f, valid in zip(features, inside) if valid]
+    daily_counts = Counter(r["acq_date"] for r in kept_rows)
+    audit = {"accepted": len(kept_rows), "rejected": dict(rejected),
+        "label_policy": "all hotspots" if args.include_nonvegetation else "type 0 presumed vegetation fire only",
+        "spatial_policy": "exact Tunisia polygon membership before rasterisation",
+        "product_versions": sorted(set(r.get("version", "") for r in kept_rows)),
+        "source": "https://modaps.modaps.eosdis.nasa.gov/services/about/products/viirs-land-c2-nrt/vj214imgtdl_nrt.html",
+        "version_caveat": "The CSV Version column is 2. This alone does not establish whether the export is affected by the NASA-reported Collection-2 processing versions 1/2 Type-field issue. Verify archive processing provenance; inferred type 0 is not independent ground truth."}
+    (args.output_dir / "firms_label_audit.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")
 
     fieldnames = list(kept_rows[0]) if kept_rows else ["latitude", "longitude", "acq_date", "confidence"]
     with cleaned_path.open("w", encoding="utf-8", newline="") as output:

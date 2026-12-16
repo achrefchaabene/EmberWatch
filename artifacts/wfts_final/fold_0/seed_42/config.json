@@ -1,0 +1,101 @@
+{
+  "sha256": "85b153aca98f9b2e5e787f7ef97bd3275c4fd8f2d1278c7cf02e25b607edee17",
+  "config": {
+    "protocol_version": "emberwatch-wfts-1",
+    "fold_ids": [
+      0
+    ],
+    "seeds": [
+      42
+    ],
+    "input_days": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "losses": [
+      "bce",
+      "focal",
+      "dice",
+      "tversky"
+    ],
+    "reference_days": 5,
+    "reference_loss": "bce",
+    "max_epochs": 30,
+    "patience": 5,
+    "batch_size": 4,
+    "crop_size": 128,
+    "learning_rate": 0.001,
+    "filters": 16,
+    "lr_train_pixels": 1000000,
+    "evaluation_bins": 65536,
+    "inference_tile": 256,
+    "inference_halo": 64,
+    "upstream_commit": "f62dc49f2c2a6d249c071533ae5340c0d01bfb95",
+    "archive_size": 48359369821,
+    "archive_md5": "dc1a04e63ccc70037b277d585b8fe761",
+    "archive_url": "https://zenodo.org/api/records/8006177/files/WildfireSpreadTS.zip/content"
+  },
+  "source_sha256": {
+    "run_wfts_benchmark.py": "97aedef3e8df9818cad7c43f049c065f0ed98f9c19111dbc0af3fa830178ab4f",
+    "wfts.py": "5a3d1c3bfb28f4fcfabb16d5414b8fbecc1695367cb1270b152f3960b45fb5b2",
+    "models.py": "f8d513eaf12759e75739a5a7c55d93d4c2fe31bcf4fdbfab128f1438196afad2",
+    "metrics.py": "a18b2a6df47b17de1f82f5b9e4bd3c2331e73d1162f34c158d7615a726323311"
+  },
+  "statistics": {
+    "means": [
+      1959.05826,
+      2944.0407,
+      1803.15792,
+      4187.85304,
+      2201.47914,
+      0.475643503,
+      3.40356332,
+      0,
+      282.528452,
+      299.264656,
+      68.1236923,
+      0.00548062173,
+      6.72659479,
+      0,
+      1534.16361,
+      -1.13553723,
+      0,
+      18.4884483,
+      1.59374234,
+      0,
+      18.4031356,
+      0.0055736845,
+      14.831857
+    ],
+    "stds": [
+      1136.97378,
+      1637.07682,
+      1892.91266,
+      2211.05881,
+      1128.33037,
+      2.1528652,
+      1.39548951,
+      1,
+      6.87025186,
+      7.96616357,
+      18.9715391,
+      0.00210764239,
+      6.75470828,
+      1,
+      769.800231,
+      1.88290894,
+      1,
+      43.2875914,
+      1.07801499,
+      1,
+      6.98550201,
+      0.00192365459,
+      5.52618558
+    ]
+  },
+  "torch": "2.11.0+cu130",
+  "numpy": "2.1.3",
+  "device": "cuda"
+}

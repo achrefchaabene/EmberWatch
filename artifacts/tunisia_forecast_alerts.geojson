@@ -1,0 +1,181 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "model": "tunisia_convlstm_protocol_v2",
+    "model_artifact": "protocol_v2/convlstm.weights.npz",
+    "source_date": "2025-08-15",
+    "forecast_for": "2025-08-16",
+    "forecast_type": "historical_replay",
+    "crs": "EPSG:4326",
+    "grid_resolution_degrees": 0.25,
+    "threshold": 0.07185155153274536,
+    "calibration": "Platt fitted on 2023 H1; threshold on H2",
+    "caveat": "Retrospective 25-km detection forecast; not a burned perimeter or live alert.",
+    "feature_order": [
+      "prev_fire_mask",
+      "temperature_mean_c",
+      "temperature_max_c",
+      "temperature_min_c",
+      "relative_humidity_mean_pct",
+      "wind_u_mean_mps",
+      "wind_v_mean_mps",
+      "wind_speed_mean_mps",
+      "wind_speed_max_mps",
+      "precipitation_sum_mm",
+      "elevation_m",
+      "coarse_slope_degrees",
+      "tree_cover_fraction",
+      "shrubland_fraction",
+      "grassland_fraction",
+      "cropland_fraction",
+      "built_up_fraction",
+      "bare_sparse_fraction",
+      "water_fraction",
+      "wetland_fraction"
+    ],
+    "label_policy": "type 0 presumed vegetation fire only",
+    "cube_sha256": "8c593357c358afa0081186372c4e06b998b3a19b9e50b5b874d709a46276813b"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.625,
+              37.125
+            ],
+            [
+              9.875,
+              37.125
+            ],
+            [
+              9.875,
+              37.375
+            ],
+            [
+              9.625,
+              37.375
+            ],
+            [
+              9.625,
+              37.125
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "probability": 0.07303551584482193,
+        "latitude": 37.25,
+        "longitude": 9.75
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.625,
+              36.875
+            ],
+            [
+              9.875,
+              36.875
+            ],
+            [
+              9.875,
+              37.125
+            ],
+            [
+              9.625,
+              37.125
+            ],
+            [
+              9.625,
+              36.875
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "probability": 0.08540388941764832,
+        "latitude": 37.0,
+        "longitude": 9.75
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.125,
+              36.625
+            ],
+            [
+              9.375,
+              36.625
+            ],
+            [
+              9.375,
+              36.875
+            ],
+            [
+              9.125,
+              36.875
+            ],
+            [
+              9.125,
+              36.625
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "probability": 0.11627829074859619,
+        "latitude": 36.75,
+        "longitude": 9.25
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.875,
+              36.625
+            ],
+            [
+              10.125,
+              36.625
+            ],
+            [
+              10.125,
+              36.875
+            ],
+            [
+              9.875,
+              36.875
+            ],
+            [
+              9.875,
+              36.625
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "probability": 0.12362220138311386,
+        "latitude": 36.75,
+        "longitude": 10.0
+      }
+    }
+  ]
+}

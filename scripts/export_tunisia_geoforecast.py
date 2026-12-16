@@ -177,12 +177,4 @@ def main(args: argparse.Namespace) -> None:
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", default="2025-12-30", help="Source day in YYYY-MM-DD; target forecast is the following day.")
-    parser.add_argument("--cube", type=Path, default=CUBE_PATH)
-    parser.add_argument("--model", type=Path, default=MODEL_PATH)
-    parser.add_argument("--metrics", type=Path, default=METRICS_PATH)
-    parser.add_argument("--output", type=Path, default=JSON_PATH)
-    parser.add_argument("--geojson", type=Path, default=GEOJSON_PATH)
-    parser.add_argument("--min-tunisia-fraction", type=float, default=0.5)
-    main(parser.parse_args())
+    raise SystemExit("Legacy all-hotspot workflow retired. Use scripts/export_protocol_forecast.py; see docs/LEGACY_EXPERIMENTS.md.")

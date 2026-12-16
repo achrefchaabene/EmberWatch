@@ -1,0 +1,26 @@
+{
+  "round_trip": "passed",
+  "source_date": "2025-08-15",
+  "selected_model": "convlstm",
+  "sha256": {
+    "data\\processed\\tunisia\\tunisia_fire_weather_cube_era5_025.nc": "8c593357c358afa0081186372c4e06b998b3a19b9e50b5b874d709a46276813b",
+    "artifacts\\protocol_v2\\ablation.json": "9e7fb4ab44cfb3cabe3cf296f36486bccf1f5dbb71a31b5729542aad27e5de00",
+    "artifacts\\protocol_v2\\case_study.json": "83aeddb2f4c83ea7b6dbfc5aa3c17f4cae7377175c9e4609a1687d81f00ea4e3",
+    "artifacts\\protocol_v2\\cnn.json": "e616cbfde25ff18f12e6a1487cbc3d8d27df925cbd9786926eb38c376a2643ec",
+    "artifacts\\protocol_v2\\cnn.weights.npz": "ebeb69640daf17d6d3a74544cdcd043102ce56322a97e0507fac55b9cd1b6203",
+    "artifacts\\protocol_v2\\cnn_calibration.json": "5b86335479c3f42a5fcc83170f7d813136c8670c0364ff051d1d5689733badeb",
+    "artifacts\\protocol_v2\\cnn_test_scores.npz": "2266a1d8f27ec806d187c054d9eeea9a9b0135e94467259c252f950b7b50ae11",
+    "artifacts\\protocol_v2\\convlstm.json": "08a6e47b4189d724be3ef2cf60c3ad4d9ad161eb11edde05196d1be5788ed03c",
+    "artifacts\\protocol_v2\\convlstm.weights.npz": "c5d8c4d9d9c99c6281adee704f946c435493602b8708807526d641fcf2c01a68",
+    "artifacts\\protocol_v2\\convlstm_calibration.json": "da2c82915b2cf71bf4eeece2e9b26ada76a5fadabc6c78061d5499c8a81b8487",
+    "artifacts\\protocol_v2\\convlstm_test_scores.npz": "2f4b75bb35cbcec1d8542964b61231a4248127c60c25d9330d57d1a33bf17e33",
+    "artifacts\\protocol_v2\\evaluation.json": "5d08e0b888e8796f1a2586c7cec4fdaffb2f2328cb2831011a1b739954302768",
+    "artifacts\\protocol_v2\\logistic.weights.npz": "13a3b6671695fda334284ac54ae404dd7fe8946ba525c62d0276d770617cfd1b",
+    "artifacts\\protocol_v2\\logistic_calibration.json": "d0e33f46afbbe1f2ab63f99b29466b3d2e986a2f92c86a3360d6ec05c04ca678",
+    "artifacts\\protocol_v2\\logistic_test_scores.npz": "295a4cba0cae6489ddd6e3bc67042888bd47f9a1d6ad42ae31be94dd8ad1aff8",
+    "artifacts\\protocol_v2\\protocol.json": "45d65b454a86dffefa8f316f7e7bed25d14ebc7f423ef54eb12b50b26c652ad3",
+    "artifacts\\protocol_v2\\scaler.npz": "f91e1dc23ecc70f3ccf2d1cb3aabcf2130854ff8155616208fec2c6496532b34",
+    "artifacts\\protocol_v2\\selected_model.json": "b764fc4dd8e1003528a8890a3588fa65b3fedb8fa53222b2986f42cce903c0dc",
+    "artifacts\\protocol_v2\\training_history.json": "09a58c16e89b8c6715af22f732d6de379a69a306b90b1821e824bf2c16bc3d53"
+  }
+}

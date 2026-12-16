@@ -1,0 +1,56 @@
+{
+  "schema_version": "0.1.0-proposal",
+  "contract_status": "proposed_for_role_b_review",
+  "forecast_id": "9bf52874-53d9-503b-a2b4-984e4deb4b8f",
+  "fire_event_id": null,
+  "scope": "country_grid",
+  "issued_for": "2025-08-16",
+  "source_date": "2025-08-15",
+  "forecast_type": "historical_replay",
+  "input_days": 3,
+  "calibrated": true,
+  "calibration": "Platt fitted on 2023 H1; threshold on H2",
+  "model": "tunisia_convlstm_protocol_v2",
+  "top_drivers": [],
+  "raster": {
+    "path": "/api/v1/forecast/tunisia/raster",
+    "filename": "probability.tif",
+    "crs": "EPSG:4326",
+    "value": "probability_of_fire_next_day",
+    "format": "COG",
+    "dtype": "float32",
+    "nodata": -9999.0,
+    "width": 18,
+    "height": 32,
+    "resolution_degrees": [
+      0.25,
+      0.25
+    ],
+    "resolution_m": null,
+    "transform": [
+      0.25,
+      0.0,
+      7.375,
+      0.0,
+      -0.25,
+      37.875
+    ],
+    "transform_order": "a,b,c,d,e,f (x=a*col+b*row+c; y=d*col+e*row+f)",
+    "bounds": [
+      7.375,
+      29.875,
+      11.875,
+      37.875
+    ],
+    "bounds_order": "west,south,east,north",
+    "sha256": "8e3528409221c01c523988abd4eca33064655f6c3f208aa6ecc3e9c0416233c3"
+  },
+  "threshold": 0.07185155153274536,
+  "cube_sha256": "8c593357c358afa0081186372c4e06b998b3a19b9e50b5b874d709a46276813b",
+  "limitations": [
+    "Historical replay, not a live alert.",
+    "Country-grid extension requires Role B agreement; no fire event ID is asserted.",
+    "0.25-degree grid is coarse; resolution_m is null because EPSG:4326 uses degrees.",
+    "Drivers not computed for this forecast; empty list is not an attribution result."
+  ]
+}

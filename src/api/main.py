@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, HTTPException, Body
+from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 
@@ -18,86 +18,15 @@ app = FastAPI(title="EmberWatch Forecast API", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],  # Tighten this to the dashboard domain before deployment.
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
-
-
-DASHBOARD_HTML = """<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EmberWatch | Wildfire Forecast</title>
-  <style>
-    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; }
-    body { margin: 0; min-height: 100vh; background: #0b1110; color: #e9f2ed; }
-    main { max-width: 1050px; padding: 36px 20px 48px; margin: auto; }
-    h1 { margin: 0; color: #f6c453; font-size: clamp(1.8rem, 4vw, 2.7rem); }
-    .subtitle { color: #9eb3a7; margin: 7px 0 28px; }
-    .grid { display: grid; grid-template-columns: minmax(280px, 560px) 1fr; gap: 22px; align-items: start; }
-    .card { background: #121d1a; border: 1px solid #273a32; border-radius: 14px; padding: 18px; }
-    canvas { width: 100%; image-rendering: pixelated; border-radius: 8px; background: #050807; }
-    .legend { display: flex; align-items: center; gap: 10px; color: #aebcb4; font-size: .85rem; margin-top: 10px; }
-    .gradient { height: 10px; flex: 1; border-radius: 99px; background: linear-gradient(90deg,#180b08,#a51d14,#ff821c,#ffe66b); }
-    .stat { border-bottom: 1px solid #263a31; padding: 12px 0; }
-    .stat:last-child { border: 0; }
-    .label { color: #9eb3a7; font-size: .83rem; text-transform: uppercase; letter-spacing: .08em; }
-    .value { font-size: 1.45rem; font-weight: 700; margin-top: 3px; }
-    .warning { color: #ffd875; font-size: .9rem; line-height: 1.45; margin-top: 18px; }
-    #status { color: #9eb3a7; }
-    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>EmberWatch</h1>
-    <p class="subtitle">M6 — Next-day wildfire spread forecast</p>
-    <p id="status">Loading latest forecast…</p>
-    <section class="grid" id="dashboard" hidden>
-      <div class="card">
-        <canvas id="heatmap" width="64" height="64" aria-label="Wildfire probability heatmap"></canvas>
-        <div class="legend"><span>Low risk</span><div class="gradient"></div><span>High risk</span></div>
-      </div>
-      <aside class="card">
-        <div class="stat"><div class="label">Model</div><div class="value" id="model"></div></div>
-        <div class="stat"><div class="label">Forecast threshold</div><div class="value" id="threshold"></div></div>
-        <div class="stat"><div class="label">Predicted fire pixels</div><div class="value" id="firePixels"></div></div>
-        <div class="stat"><div class="label">Maximum probability</div><div class="value" id="maxProbability"></div></div>
-        <p class="warning">This is a local 64×64 patch, not yet a geographic map. M5 coordinates are needed before field use.</p>
-      </aside>
-    </section>
-  </main>
-  <script>
-    function color(value) {
-      const stops = [[24,11,8],[165,29,20],[255,130,28],[255,230,107]];
-      const x = Math.max(0, Math.min(1, value)) * (stops.length - 1);
-      const i = Math.min(stops.length - 2, Math.floor(x)); const t = x - i;
-      return stops[i].map((v, n) => Math.round(v + (stops[i + 1][n] - v) * t));
-    }
-    function draw(grid) {
-      const canvas = document.getElementById('heatmap'); const ctx = canvas.getContext('2d');
-      const image = ctx.createImageData(64, 64);
-      grid.flat().forEach((value, i) => { const [r,g,b] = color(value); const p = i * 4; image.data[p]=r; image.data[p+1]=g; image.data[p+2]=b; image.data[p+3]=255; });
-      ctx.putImageData(image, 0, 0);
-    }
-    fetch('/api/v1/forecast/latest').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(data => {
-      draw(data.probability_grid);
-      document.getElementById('model').textContent = data.model;
-      document.getElementById('threshold').textContent = data.threshold.toFixed(2);
-      document.getElementById('firePixels').textContent = data.summary.predicted_fire_pixels.toLocaleString();
-      document.getElementById('maxProbability').textContent = (data.summary.max_probability * 100).toFixed(1) + '%';
-      document.getElementById('status').hidden = true; document.getElementById('dashboard').hidden = false;
-    }).catch(() => { document.getElementById('status').textContent = 'Forecast unavailable. Run the export script first.'; });
-  </script>
-</body>
-</html>"""
 
 
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def dashboard() -> str:
     """Serve a compact visual dashboard for the latest forecast."""
-    return DASHBOARD_HTML
+    return (Path(__file__).with_name("tunisia_map.html")).read_text(encoding="utf-8")
 
 
 @app.get("/health")
@@ -125,8 +54,128 @@ def latest_tunisia_forecast() -> dict:
     if not TUNISIA_FORECAST_PATH.exists():
         raise HTTPException(
             status_code=404,
-            detail="No Tunisia forecast found. Run scripts/export_tunisia_geoforecast.py first.",
+            detail="No Tunisia forecast found. Run scripts/export_protocol_forecast.py after training protocol v2.",
         )
 
     with TUNISIA_FORECAST_PATH.open(encoding="utf-8") as forecast_file:
         return json.load(forecast_file)
+
+
+@app.get('/api/v1/forecast/tunisia/alerts')
+def tunisia_alerts() -> dict:
+    path = PROJECT_ROOT / 'artifacts/tunisia_forecast_alerts.geojson'
+    if not path.exists():
+        raise HTTPException(404, 'Export the Tunisia forecast first')
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+@app.get('/api/v1/forecast/tunisia/manifest')
+def tunisia_delivery_manifest() -> dict:
+    path = PROJECT_ROOT / 'artifacts/forecast_delivery/manifest.json'
+    if not path.exists():
+        raise HTTPException(404, 'Run scripts/export_forecast_delivery.py first')
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+@app.get('/api/v1/forecast/tunisia/raster')
+def tunisia_delivery_raster() -> FileResponse:
+    path = PROJECT_ROOT / 'artifacts/forecast_delivery/probability.tif'
+    if not path.exists():
+        raise HTTPException(404, 'Run scripts/export_forecast_delivery.py first')
+    return FileResponse(path, media_type='image/tiff', filename='probability.tif')
+
+@app.get('/api/v1/tunisia/boundary')
+def tunisia_boundary() -> dict:
+    path = PROJECT_ROOT / 'data/raw/tunisia/boundaries/naturalearth_admin0_countries_10m.geojson'
+    if not path.exists():
+        raise HTTPException(404, 'Build the Tunisia boundary mask first')
+    collection = json.loads(path.read_text(encoding='utf-8'))
+    for feature in collection['features']:
+        properties = feature.get('properties', {})
+        if properties.get('ADM0_A3') == 'TUN' or properties.get('ISO_A3') == 'TUN':
+            return feature['geometry']
+    raise HTTPException(404, 'Tunisia boundary missing')
+
+
+@app.get('/m5-simulation', response_class=HTMLResponse, include_in_schema=False)
+def m5_simulation_page() -> str:
+    return Path(__file__).with_name('m5_simulation.html').read_text(encoding='utf-8')
+
+@app.get('/api/v1/m5/simulation')
+def m5_simulation_data() -> dict:
+    path = PROJECT_ROOT / 'artifacts/m5_simulation/simulation.json'
+    if not path.exists():
+        raise HTTPException(404, 'Run scripts/simulate_m5.py first')
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+@app.get('/m5-hpwren', response_class=HTMLResponse, include_in_schema=False)
+def hpwren_page() -> str:
+    return Path(__file__).with_name('hpwren_camera.html').read_text(encoding='utf-8')
+
+@app.get('/api/v1/m5/hpwren/image')
+def hpwren_image():
+    path=PROJECT_ROOT/'artifacts/hpwren/boucher_hill_north.jpg'
+    if not path.exists():raise HTTPException(404,'Acquire the HPWREN sample first')
+    return FileResponse(path,media_type='image/jpeg')
+
+@app.get('/api/v1/m5/hpwren/metadata')
+def hpwren_metadata():
+    folder=PROJECT_ROOT/'artifacts/hpwren'
+    return dict(profile=json.loads((folder/'boucher_hill_north_profile.json').read_text(encoding='utf-8')),
+                image=json.loads((folder/'image_manifest.json').read_text(encoding='utf-8')),
+                terrain_case=json.loads((folder/'terrain_case.json').read_text(encoding='utf-8')) if (folder/'terrain_case.json').exists() else None)
+
+@app.get('/api/v1/m5/hpwren/ray')
+def hpwren_ray(x:float,y:float,ground:bool=False):
+    from src.geospatial.hpwren import pixel_to_ray,angles
+    meta=hpwren_metadata();image=meta['image']
+    try:ray=pixel_to_ray([x,y],image['width'],image['height'],meta['profile'])
+    except ValueError as error:raise HTTPException(400,str(error))
+    payload=dict(pixel_x=x,pixel_y=y,enu_ray=ray.tolist(),**angles(ray),field_validated=False,
+                method='HPWREN published native fisheye projection',camera_id=image['camera_id'])
+    if ground:
+        from src.geospatial.hpwren_terrain import ground_intersection
+        payload['ground']=ground_intersection(x,y,meta['profile'],image)
+    return payload
+
+
+@app.post('/api/v1/m5/geolocate')
+def geolocate_detection(payload: dict = Body(...)):
+    """Role A original-frame detection to conditional Role C location for Role B."""
+    from src.geospatial.alert_location import geolocate_alert
+    from src.geospatial.hpwren_terrain import terrain
+    meta=hpwren_metadata()
+    try:
+        if payload.get('schema_version')=='1.0' and 't_first_detection' in payload:
+            from src.geospatial.detection_handoff import normalize_m2_alert
+            request=normalize_m2_alert(payload)
+            result=geolocate_alert(request,meta['profile'],meta['image'],terrain())
+            result.update(source_detection=payload,source_detection_preserved=True,
+                          integration_contract_status='proposal_pending_role_b_review')
+            return result
+        return geolocate_alert(payload,meta['profile'],meta['image'],terrain())
+    except (ValueError,TypeError,KeyError) as error:
+        raise HTTPException(400,str(error))
+
+
+@app.get('/m5-alert', response_class=HTMLResponse, include_in_schema=False)
+def m5_alert_page():
+    return Path(__file__).with_name('m5_alert.html').read_text(encoding='utf-8')
+
+
+@app.get('/api/v1/m5/examples/fairview')
+def fairview_example():
+    """Fixed received example; a review sample, not a new fire alert."""
+    path=PROJECT_ROOT/'artifacts/m5_mouhib_fairview_20261216/m2_alert_bh-n-mobo-c_fairview.json'
+    if not path.exists():raise HTTPException(404,'Received Fairview example not installed')
+    return dict(detection=json.loads(path.read_text(encoding='utf-8')),
+        image_url='/api/v1/m5/examples/fairview/image',synthetic=False,
+        limitation='2022 capture / 2026 calibration unverified; heuristic plume emergence, not fire ground contact; bearing-only')
+
+
+@app.get('/api/v1/m5/examples/fairview/image')
+def fairview_example_image():
+    path=PROJECT_ROOT/'artifacts/m5_mouhib_fairview_20261216/1662418149_+00360.jpg'
+    if not path.exists():raise HTTPException(404,'Received Fairview original image not installed')
+    return FileResponse(path,media_type='image/jpeg')

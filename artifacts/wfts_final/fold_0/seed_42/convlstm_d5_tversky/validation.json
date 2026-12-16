@@ -1,0 +1,50 @@
+{
+  "name": "convlstm_d5_tversky",
+  "kind": "convlstm",
+  "days": 5,
+  "loss": "tversky",
+  "seconds": 19526.76421403885,
+  "calibration": {
+    "coef": 0.5721465855467934,
+    "intercept": 0.8918225484436774,
+    "threshold": 0.0
+  },
+  "raw_selection": {
+    "ap": 0.0024825291845818006,
+    "f1": 0.00495276299049538,
+    "precision": 0.0024825291845818006,
+    "recall": 1.0,
+    "brier": 0.002482491362400293,
+    "ece": 0.0024748997900505506,
+    "pixels": 123604992,
+    "positives": 306853,
+    "threshold": 0.0,
+    "reliability": [
+      {
+        "count": 123604992,
+        "probability": 7.62939453125e-06,
+        "frequency": 0.0024825291845818006
+      }
+    ],
+    "metric_method": "pooled pixel histogram; 65536 bins; AP/Brier/ECE quantized"
+  },
+  "selection": {
+    "ap": 0.0024825291845818006,
+    "f1": 0.00495276299049538,
+    "precision": 0.0024825291845818006,
+    "recall": 1.0,
+    "brier": 0.002476521274503045,
+    "ece": 0.0003937525536994494,
+    "pixels": 123604992,
+    "positives": 306853,
+    "threshold": 0.0,
+    "reliability": [
+      {
+        "count": 123604992,
+        "probability": 0.00287628173828125,
+        "frequency": 0.0024825291845818006
+      }
+    ],
+    "metric_method": "pooled pixel histogram; 65536 bins; AP/Brier/ECE quantized"
+  }
+}

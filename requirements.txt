@@ -11,3 +11,7 @@ cdsapi
 xarray
 netCDF4
 rasterio
+
+requests
+scipy
+jsonschema

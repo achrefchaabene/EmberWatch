@@ -1,0 +1,17 @@
+{
+  "source_date": "2025-08-15",
+  "forecast_for": "2025-08-16",
+  "model": "tunisia_convlstm_protocol_v2",
+  "threshold": 0.07185155153274536,
+  "observed_today_cells": 5,
+  "observed_tomorrow_cells": 5,
+  "alert_cells": 4,
+  "true_positive_cells": 1,
+  "false_positive_cells": 3,
+  "false_negative_cells": 4,
+  "ap": 0.30052845528455285,
+  "f1": 0.2222222222222222,
+  "precision": 0.25,
+  "recall": 0.2,
+  "caveat": "One preselected historical replay; not a representative performance estimate or burned-perimeter validation."
+}
