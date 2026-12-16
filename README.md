@@ -151,7 +151,6 @@ Open `http://127.0.0.1:8000/` for the built-in visual forecast dashboard.
 The Kaggle records have no geographic coordinates. The real Tunisia training
 pipeline and the first data-acquisition command are in [the Tunisia pipeline guide](docs/TUNISIA_PIPELINE.md).
 
-<<<<<<< HEAD
 ### M5 virtual-camera demonstration
 
 Run `python scripts/simulate_m5.py`, then open http://127.0.0.1:8000/m5-simulation. The viewer compares ideal geometry, pixel noise, pose noise and combined perturbations. Results and assumptions: [M5 simulation report](docs/M5_SIMULATION_REPORT.md). Synthetic experiments do not establish field accuracy.
@@ -653,7 +652,6 @@ python -m unittest tests.test_temporal_split tests.test_temporal_pipeline -v
 The temporal preparation pipeline is technically validated.
 Full dataset acquisition, scientific label validation and
 cross-team inventory reconciliation remain separate tasks.
-=======
 ## EmberWatch M2 - Smoke detection (YOLO, full frame + alert rule)
 
 Frame-level smoke detector for tower-camera images, served by the same API:
@@ -681,4 +679,3 @@ docker compose up --build
 Open http://localhost:8000/docs. `weights/` is mounted read-only and is not versioned.
 If `download.pytorch.org` is unreachable, build with `docker compose build --build-arg TORCH_INDEX=https://pypi.org/simple`
 (larger image, same code).
->>>>>>> origin/m2-detection

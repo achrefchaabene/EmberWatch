@@ -10,7 +10,6 @@ uvicorn
 cdsapi
 xarray
 netCDF4
-<<<<<<< HEAD
 rasterio
 
 requests
@@ -23,7 +22,6 @@ Pillow
 requests
 beautifulsoup4
 tqdm
-=======
 # M2 smoke detection (Mouhib)
 ultralytics
 sahi
@@ -36,4 +34,3 @@ albumentations
 kagglehub
 roboflow
 gdown
->>>>>>> origin/m2-detection
