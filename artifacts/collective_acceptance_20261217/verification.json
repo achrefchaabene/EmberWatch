@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-17",
+  "base_main": "6e12b05ca191e24cc1d82bb67a1386638caace17",
+  "full_suite": {
+    "passed": 1117,
+    "skipped": 10,
+    "failed": 0,
+    "warnings": 6,
+    "passing_subtests": 541
+  },
+  "after_connection_close_fix": "targeted suite: 9 passed, 1 skipped",
+  "api_checks": 17,
+  "browser_observed": [
+    "received replay import",
+    "original-frame image and box",
+    "test confirmation recorded",
+    "M5 bearing-only location null",
+    "test reopened to pending",
+    "reload persistence",
+    "server restart persistence",
+    "dated Tunisia map filtering"
+  ],
+  "actual_m2_inference_executed": false,
+  "reason": "M2 detector weights absent",
+  "team_acceptance_signed": false,
+  "field_validated": false,
+  "service": "http://127.0.0.1:8004/"
+}

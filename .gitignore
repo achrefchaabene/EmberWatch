@@ -50,3 +50,6 @@ artifacts/m2_yolo_kaggle.yaml
 
 # Local weights mounted into the Docker API container
 weights/
+
+# Local human-review database and uploaded evidence are not source deliverables.
+artifacts/runtime/
