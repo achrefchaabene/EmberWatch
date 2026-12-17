@@ -1198,6 +1198,64 @@ Les model cards de M2, de la version embarquée et de M3 v1 sont dans `model-car
 
 ---
 
+### 13.17 Persistance « au même endroit » (17 décembre 2026)
+
+**Pourquoi.** Le cahier des charges décrit la baseline M3 comme « k détections sur les n dernières images, **au même endroit** ». Notre règle compte les images de la caméra qui ont une boîte, sans vérifier que les boîtes se recouvrent.
+
+**Méthode.** Hors ligne, à partir des boîtes M2 v1 déjà enregistrées : une image déclenche si l'une de ses boîtes ≥ seuil recouvre (IoU ≥ 0,1 ou 0,3) une boîte ≥ seuil dans au moins k−1 des n−1 images précédentes. Grille de seuils 0,20–0,38 et de règles 2/3, 3/5, 2/2, 3/3. Choix sur la validation (59 séquences), contrôle sur le pool 2016–2021 (316 séquences). Le test n'est pas touché.
+
+| Jeu | Règle 2/3 ≥ 0,38 | Fausses alertes | Détectés | Délai médian | F1 séq. |
+|---|---|---|---|---|---|
+| Validation | par caméra (retenue) | 0 % | 62,7 % | 11 min | 0,771 |
+| Validation | même endroit | 0 % | 62,7 % | 11 min | 0,771 |
+| Pool 2016–2021 | par caméra | 5,1 % | 58,5 % | 9 min | 0,716 |
+| Pool 2016–2021 | même endroit | 5,1 % | 58,5 % | 9 min | 0,716 |
+
+- **Ce qu'on voit.** Le test spatial ne supprime aucune fausse alerte, à aucun seuil, ni en validation ni sur le pool. À seuil bas, il fait perdre une séquence détectée.
+- **Interprétation.** Les fausses alertes restantes sont des leurres fixes (boîtier de caméra, lac, nuage accroché au relief) : ils sont toujours au même endroit, donc le test les laisse passer. Un vrai panache qui grandit ou dérive peut, lui, sortir du recouvrement.
+- **Décision.** On garde la règle par caméra. La variante du CDC est testée et documentée (fichiers `docs/results/samepos_*_grid.csv`, script `scripts/samepos_rule.py`). Contre les leurres fixes, la piste reste un masque par caméra.
+
+### 13.18 M3 v2 régularisé et fusion avec M2 (17 décembre 2026)
+
+**Pourquoi.** M3 v1 sur-apprenait dès l'époque 2 (section 13.11). M3 v2 vise chaque cause, avec un objectif : réduire le délai sans remonter les fausses alertes.
+
+**Ce qui change par rapport à v1** (notebook `10_m3v2_temporal_kaggle.ipynb`, GPU T4, 62 min) :
+
+| Cause en v1 | Changement en v2 |
+|---|---|
+| Trop de paramètres pour 316 séquences | d = 128 (256 en v1), 1 couche de transformer, dropout 0,3, weight decay 0,05 |
+| Aucune augmentation | Caractéristiques du pool retournées horizontalement, pas temporel 1 ou 2, abandon de 10 % des tuiles, bruit gaussien, dropout d'entrée 0,2 |
+| Étiquettes bruitées en début de feu | Images entre 0 et 2 min après l'ignition ignorées dans la perte, lissage 0,05 |
+| Époque choisie sur la perte | Époque choisie sur le F1 séquence de l'inner-val |
+| Une seule graine | Ensemble de 3 graines |
+| Délai | Fusion : alerte si M2 (0,38, 2/3) **ou** M3 v2 très sûr (seuil choisi sur la validation) |
+
+**Règle de décision fixée avant le run.** M3 v2, seul ou fusionné, remplace M2 option A seulement si, sur la validation, il a au plus 1 séquence sur 59 en fausse alerte, et un F1 séquence supérieur à 0,771 (ou égal avec un délai médian plus court). Le notebook recalcule M2 sur les mêmes images et retrouve l'option A (validation 0,771 / 0 % ; test 0,832 / 5,3 % sur cette copie du test).
+
+![M3 v2 : F1 inner-val par époque, et fausses alertes validation / test](figures/m3v2_resultats.png)
+
+| Configuration (point choisi sur la validation) | Val F1 | Val FA | Val détectés | Test F1 | Test FA | Test détectés | Test délai |
+|---|---|---|---|---|---|---|---|
+| M2 option A (référence) | **0,771** | **0 %** | 62,7 % | **0,832** | **5,3 %** | 75,0 % | 11 min |
+| M3 v1 (T5 + différences) | 0,558 | 5,1 % | 40,7 % | 0,730 | 9,9 % | 63,2 % | 14 min |
+| M3 v2 ensemble 3 graines (0,85, 1/1) | 0,694 | 8,5 % | 57,6 % | 0,787 | 30,9 % | 84,9 % | 8 min |
+| M3 v2 graine 0 seule (0,40, 1/1) | 0,754 | 37,3 % | 83,1 % | 0,730 | 63,8 % | 94,1 % | 1 min |
+| M3 v2 sans augmentation (0,65, 1/1) | 0,765 | 20,3 % | 74,6 % | 0,754 | 50,0 % | 90,8 % | 6 min |
+| M3 v2 T3 (0,95, 1/1) | 0,660 | 6,8 % | 52,5 % | 0,809 | 25,0 % | 84,9 % | 9 min |
+| Fusion M2 OU M3 v2 (0,96, 2/3) | 0,804 | 3,4 % (2/59) | 69,5 % | non mesuré | | | |
+
+- **Ce qu'on voit.**
+  - **Le sur-apprentissage est corrigé** : le F1 de l'inner-val monte jusqu'à l'époque 5, au lieu de se dégrader dès l'époque 2. Le F1 de validation passe de 0,558 à 0,69–0,77, et M3 v2 détecte plus tôt (8 min de délai médian sur le test, contre 11).
+  - **Les fausses alertes ne descendent pas** : aucune configuration ne passe sous 6,8 % sur la validation, même au seuil 0,95. Dans les 5 séquences fautives de la validation, les fausses alertes commencent plus de 3 min avant l'ignition : ce ne sont pas des fumées précoces.
+  - **Les scores ne se transfèrent pas entre périodes** : 15,9 % des images sans fumée du test dépassent 0,85, contre 4,8 % sur la validation (M2 à 0,38 : 2,6 %).
+  - L'augmentation et l'ensemble réduisent bien les fausses alertes d'une graine seule (37 % → 8,5 % en validation), mais pas assez.
+- **Interprétation.** Les caractéristiques EfficientNet-B0 ImageNet gelées, sur des tuiles de 256 px, ne séparent pas une fumée faible de la brume, des nuages ou des reflets. La tête temporelle, même régularisée, ne peut pas créer cette séparation : le goulot est la représentation, pas la tête.
+- **La règle fixée à l'avance n'est pas remplie**, ni par M3 v2 seul ni par la fusion (2 séquences sur 59). Le test n'a pas été utilisé pour choisir quoi que ce soit, et la fusion n'y a pas été mesurée.
+
+**Décision.** **M2 option A reste le détecteur livré.** M3 v2 est documenté comme résultat négatif. Piste suivante : un modèle temporel sur un backbone affiné sur la fumée (par exemple les caractéristiques du backbone de M2), et non ImageNet gelé.
+
+**Fichiers :** `docs/results/m3v2_results.json` (résultats, historique d'entraînement, décision), `docs/results/m3v2_fusion_val_grid.csv`. Les scores par image et les poids des 3 graines sont dans la sortie Kaggle `m3v2_results.zip`.
+
 ## 14. Limites, décisions et prochaines étapes
 
 **Limites :**
@@ -1206,7 +1264,7 @@ Les model cards de M2, de la version embarquée et de M3 v1 sont dans `model-car
 - **Le diagnostic dHash** écarte les doublons exacts, pas les caméras déjà vues.
 - **Avec SAHI, M2 seul déclenche des fausses alertes** dans 65 % des séquences FIgLib (seuil 0,38) : non déployable sans M3/M4. Le réglage retenu en Phase 1 (image entière + 2/3) ramène ce taux à 6,6 % sur le test, mais il ne détecte que 75 % des feux, en 11 min médianes.
 - **La validation FIgLib ne compte que 59 séquences** : une séquence vaut 1,7 point.
-- **M3 v1 sur-apprend** : 316 séquences d'entraînement ne suffisent pas pour un modèle temporel appris image par image avec des labels bruités en début de feu.
+- **M3 v1 sur-apprend** : 316 séquences d'entraînement ne suffisent pas pour un modèle temporel appris image par image avec des labels bruités en début de feu. M3 v2 corrige le sur-apprentissage mais garde trop de fausses alertes : les caractéristiques ImageNet gelées sont le goulot (section 13.18).
 - **L'INT8 n'a été mesuré que sur le CPU de Kaggle**, sans instructions INT8 dédiées. Le gain de vitesse pourrait être plus grand sur un CPU récent, mais la perte de précision resterait à corriger.
 - **La nuit n'est pas couverte** : sur le test FIgLib, 19 % des feux nocturnes sont détectés (3 sur 16), contre 85 % le jour (section 13.13).
 - **Les données viennent des États-Unis et du Brésil** : les résultats sur la Tunisie resteront qualitatifs (règle P5).
@@ -1230,11 +1288,13 @@ Les model cards de M2, de la version embarquée et de M3 v1 sont dans `model-car
 | M3 v1 non retenu, pas de fusion M2 + M3 (16 décembre) | Sur-apprentissage dès l'époque 1 ; F1 test 0,730 contre 0,826 ; la fusion n'apporte rien sur la validation |
 | RT-DETR-L non retenu ; YOLOv8s v1 conservé (17 décembre) | mAP@0,5 D-Fire 0,805 contre 0,844 ; sur la validation FIgLib, 8,5 % de fausse alerte à détection égale contre 0 % ; 4,6 × plus lent sur CPU (section 13.15) |
 | Erreurs du test classées par cause visuelle (17 décembre) | 3 des 10 fausses alertes sont de vraies fumées avant l'heure déclarée ; 21 des 38 manqués sont invisibles ou de nuit (section 13.16) |
+| Persistance par caméra conservée, variante « même endroit » écartée (17 décembre) | Fausses alertes identiques à tous les seuils : les leurres restants sont fixes (section 13.17) |
+| M3 v2 et fusion M2 OU M3 v2 non retenus (17 décembre) | Validation : ≥ 6,8 % de fausse alerte pour M3 v2, 3,4 % pour la fusion, au-dessus de la règle (≤ 1/59) ; M2 option A conservé (section 13.18) |
 
 **Prochaines étapes :**
 1. **M2 v2 (Phase 2)** : E1 a été fait (section 13.14), sans gain. Ce qui reste à faire : choisir le checkpoint sur FIgLib, utiliser plus de négatifs durs et moins d'aléatoires, ajouter des fumées de tours (Pyro-SDIS). Le plan initial était : négatifs durs des images avant ignition FIgLib 2016–2021 (jamais du test), en priorité sur les caméras à leurres persistants (`cp-w`, `bh-s`, `smer-tcs3`, `tp-w`, `bm-s`). But : remonter la détection et la précocité du réglage « image entière + 2/3 » sans remonter les fausses alertes, en sélectionnant sur la validation 2022–2023.
 2. Faire valider par l'encadrant l'ajout de **Pyro-SDIS** (Pyronear : ≈ 33 600 images de tours en France, ≈ 28 100 avec fumée, Apache-2.0), pour un M2 v2 et un second test sur des tours.
-3. **M3** : la règle « k détections sur n images » est en place, et M3 v1 est mesuré (section 13.11). Il reste M3 v2, régularisé, si le budget GPU le permet. La règle d'alerte avec hystérésis est faite (section 13.12).
+3. **M3** : la règle « k détections sur n images » est en place, M3 v1 (section 13.11) et M3 v2 régularisé (section 13.18) sont mesurés, sans gain. La règle d'alerte avec hystérésis est faite (section 13.12). Suite : un modèle temporel sur un backbone affiné sur la fumée.
 4. **Version embarquée** : faite (section 13.10), avec ONNX FP32. L'INT8 est à reprendre seulement si la vitesse devient nécessaire.
 5. **Model cards** : faites (section 13.13 et `model-cards/EmberWatch_model_cards.md`).
 6. Fusionner la PR #1 dans `main`, et donner à Ghofrana les droits d'écriture pour `role-b`.
