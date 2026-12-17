@@ -1,0 +1,10 @@
+id,scenario,resultat_observe,preuve,validation_equipe,nom,date_utc,notes
+R01,Replay Fairview et image/box/date,Teste techniquement,Navigateur localhost:8004,A_COMPLETER,,,Archive recue 2022 sans nouvelle inference
+R02,Decision et historique,Teste techniquement,Navigateur et tests API,A_COMPLETER,,,Confirmation puis remise en attente etiquetees test assistant
+R03,Persistance apres rechargement,Teste techniquement,Navigateur et SQLite,A_COMPLETER,,,JSON source conserve
+R04,Persistance apres redemarrage serveur,Teste techniquement,Restart du service puis navigateur/API,A_COMPLETER,,,Meme fichier SQLite revision 2 et deux evenements conserves
+R05,Conflit de revision,Teste automatiquement,tests/test_review_acceptance.py,A_COMPLETER,,,Reponse HTTP 409 attendue
+R06,Direction M5 sans position terrain,Teste techniquement,Navigateur et API,A_COMPLETER,,,Accepte avec reserve pour demo
+R07,Carte forecast separee et dates,Teste techniquement,Navigateur filtre carte et API,A_COMPLETER,,,Source 2025-08-15 cible 2025-08-16
+R08,Inference M2 avec poids reels,NON_EXECUTE,,A_COMPLETER,,,Poids M2 absents du poste
+R09,Recette collective signee,NON_EXECUTE,,A_COMPLETER,,,Ne pas confondre tests techniques et acceptation du groupe

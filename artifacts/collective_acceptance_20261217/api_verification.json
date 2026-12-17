@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-16",
+  "checks_passed": 17,
+  "checks": [
+    {
+      "method": "GET",
+      "url": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/health",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/m5-alert",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/m5-hpwren",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/m5-simulation",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/forecast/tunisia/latest",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/forecast/tunisia/alerts",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/forecast/tunisia/manifest",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/forecast/tunisia/raster",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/tunisia/boundary",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/m5/examples/fairview",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "url": "/api/v1/m5/examples/fairview/image",
+      "status": 200
+    },
+    {
+      "case": "synthetic geometry fixture",
+      "status": 200,
+      "result": "conditional_ground_location"
+    },
+    {
+      "case": "received Role A v1 alert",
+      "status": 200,
+      "result": "bearing_only",
+      "original_preserved": true
+    },
+    {
+      "case": "reject invalid camera_id",
+      "status": 400
+    },
+    {
+      "case": "reject invalid coordinate_frame",
+      "status": 400
+    },
+    {
+      "case": "reject invalid status",
+      "status": 400
+    }
+  ],
+  "forecast_source_date": "2025-08-15",
+  "forecast_target_date": "2025-08-16",
+  "unchanged_wfts_checkpoint_sha256": "cd1baab0bd62674f5abc8415067e78f5ed07d84e1abd07ecbf8a7c4e16db3d00",
+  "source_m2_file_sha256": "3c646ea377607fb9a40fdd08023734336e8be4d1c03a85143756965e479dbcdc",
+  "scope": "TestClient software acceptance; actual browser load/analyse also observed separately",
+  "field_validated": false,
+  "independent_angular_references": 0,
+  "independent_ground_references": 0,
+  "model_training_performed": false
+}

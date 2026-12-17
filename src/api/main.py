@@ -9,6 +9,7 @@ from fastapi import FastAPI, HTTPException, Body
 from fastapi.responses import HTMLResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from src.api.detection_routes import router as detection_router
+from src.api.review_routes import router as review_router
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -17,9 +18,12 @@ TUNISIA_FORECAST_PATH = PROJECT_ROOT / "artifacts" / "tunisia_forecast_latest.js
 
 app = FastAPI(title="EmberWatch Forecast API", version="1.0.0")
 app.include_router(detection_router)
+app.include_router(review_router)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Tighten this to the dashboard domain before deployment.
+    # The review service has no authentication: local browser clients only.
+    allow_origins=[],
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
@@ -28,7 +32,12 @@ app.add_middleware(
 @app.get("/", response_class=HTMLResponse, include_in_schema=False)
 def dashboard() -> str:
     """Serve a compact visual dashboard for the latest forecast."""
-    return (Path(__file__).with_name("tunisia_map.html")).read_text(encoding="utf-8")
+    return (Path(__file__).with_name("review_dashboard.html")).read_text(encoding="utf-8")
+
+
+@app.get('/forecast', response_class=HTMLResponse, include_in_schema=False)
+def forecast_page():
+    return Path(__file__).with_name('tunisia_map.html').read_text(encoding='utf-8')
 
 
 @app.get("/health")

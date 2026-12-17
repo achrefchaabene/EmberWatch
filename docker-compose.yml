@@ -5,15 +5,19 @@ services:
     build: .
     image: emberwatch-api
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       # Retained M2 setting: full frame (no SAHI); the alert rule is fixed in src/detection/alert_rule.py
       EMBERWATCH_TILING: "0"
       EMBERWATCH_DETECTOR_CONF: "0.05"
+      EMBERWATCH_REVIEW_DB: /app/runtime/review.sqlite3
     volumes:
       # Put best.pt here as weights/m2_smoke_best.pt (not in git, see artifacts/m2_metrics.json for its SHA-256)
       - ./weights:/app/weights:ro
       # Historical replay fixtures/terrain restored from the separate READY pack.
       - ./artifacts:/app/artifacts:ro
       - ./data:/app/data:ro
+      - review-state:/app/runtime
     restart: unless-stopped
+volumes:
+  review-state:

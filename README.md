@@ -65,6 +65,11 @@ The material below documents the earlier public-data U-Net experiment and legacy
 
 ## Current team integration
 
+For the persistent local review dashboard and the collective acceptance steps,
+see [the collective acceptance guide](docs/RECETTE_COLLECTIVE_AR_FR.md).
+The prepared service runs locally at port 8004; real detector weights remain
+external. The shared acceptance CSV distinguishes technical tests from team sign-off.
+
 Start with [the integration guide](docs/TEAM_INTEGRATION_20261216.md) for the
 combined M1/M2/M4/M5/M6 review branch, external replay assets and remaining
 acceptance work. Earlier experiment descriptions below are retained as history.
