@@ -1,4 +1,5 @@
 import json
+import hashlib
 from pathlib import Path
 
 import pytest
@@ -67,6 +68,33 @@ def test_fairview_m5_and_forecast_remain_separate(review_client):
     page=c.get('/').text
     assert 'Décision humaine' in page and 'cas séparé' in page
     assert '≤2° non validés' in page
+
+
+def test_three_received_evidence_frames_are_exact_and_review_is_unchanged(review_client):
+    c,store=review_client
+    before=c.post('/api/v1/review/examples/fairview').json()
+    result=c.get('/api/v1/review/examples/fairview/evidence')
+    assert result.status_code==200
+    manifest=result.json()
+    frames=manifest['frames']
+    assert [f['filename'] for f in frames]==before['source_detection']['evidence_frames']
+    assert [f['threshold_hit'] for f in frames]==[False,True,True]
+    assert [f['new_alert_replayed_from_scores'] for f in frames]==[False,False,True]
+    assert [f['image_timestamp_utc'] for f in frames]==[
+        '2022-09-05T22:47:08Z','2022-09-05T22:48:08Z','2022-09-05T22:49:09Z']
+    assert manifest['score_replay']['rows']==80
+    assert manifest['score_replay']['mismatches_with_received_rolling_trigger_column']==[]
+    assert manifest['actual_detector_inference_performed'] is False
+    for frame in frames:
+        image=c.get(frame['image_url'])
+        assert image.status_code==200 and image.headers['content-type']=='image/jpeg'
+        assert hashlib.sha256(image.content).hexdigest()==frame['sha256']
+        assert (frame['width'],frame['height'])==(3072,2048)
+    assert frames[0]['sha256']=='5b89b39bacd80d433f74f72b3d44d8a8c844fc74136d0d8c154f6d4e815872bd'
+    assert frames[1]['sha256']=='6b2c9326cdbaca8c07f2061605471cdbebc618e8a46759be0e452e6eedf2c05e'
+    assert c.get('/api/v1/review/examples/fairview/evidence/3/image').status_code==404
+    assert store.get(before['alert_id'])==before
+    assert 'Trois images de preuve Fairview' in c.get('/').text
 
 
 def test_uploaded_detection_is_archived_with_original_frame(review_client):

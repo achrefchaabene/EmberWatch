@@ -1,5 +1,35 @@
 # Exemple M2 reçu — revue M5 / مراجعة مثال موهيب
 
+## Complément reçu le 17 décembre 2026
+
+Les deux JPEG `1662418028_+00239.jpg` et `1662418088_+00299.jpg` complètent
+les trois fichiers `evidence_frames` du JSON source. Originaux copiés sans
+réencodage ; dimensions 3072×2048 et SHA-256 conservés dans
+`artifacts/m5_mouhib_fairview_20261216/evidence_receipt_20261217.json`.
+Les horodatages du nom correspondent à 22:47:08, 22:48:08 et 22:49:09 UTC.
+L'origine « séquence validation non retouchée » est une déclaration de Mouhib ;
+le contrôle local vérifie les octets reçus, pas un téléchargement indépendant.
+
+Scores CSV : 0,3011 / 0,4341 / 0,3895. Deux scores sur trois ≥0,38 ; premier
+déclenchement au troisième frame. Les 80 flags `alert` correspondent au trigger
+glissant 2/3, tandis que la règle actuelle avec hysteresis émet un nouvel épisode
+une seule fois. Ces notions ne sont pas confondues dans le manifeste.
+Aucune nouvelle inférence, aucun nouveau F1/délai moyen M2/M3. Mouhib attribue
+ses chiffres agrégés à 152 séquences de test : cette déclaration n'est pas
+recalculée par la réception des trois JPEG.
+
+Le mapping est confirmé par Mouhib ; le JSON original reste byte pour byte en
+PENDING_CONFIRMATION. La décision locale de revue reste séparée. M5 reste
+bearing-only ; base de fumée heuristique au niveau d'une crête, pose historique
+non vérifiée. Annotations de sommets : pending_independent_review, corroboration
+assistée par IA, sans conversion en revue humaine indépendante. L'acceptation
+académique avec réserve ne change pas ces résultats scientifiques.
+
+بالصور الجديدة اكتملت نافذة الأدلة الثلاثة للـreplay، موش تقييم جديد للكشف ولا
+إثبات موقع حريق. صورة أكتوبر 2026 وتأشير القمم ما يتحوّلوش إلى إثبات لوضعية 2022.
+
+## Réception initiale (historique)
+
 16 décembre 2026. Archive `m5_example.zip` reçue de Mouhib, CRC valide, cinq
 fichiers. SHA-256 archive : `575be88daad2730aba45ad2a056c4bab06f5f20be70bb786258afa583f468cc3`.
 Originaux conservés dans `artifacts/m5_mouhib_fairview_20261216` ; aucun pixel
