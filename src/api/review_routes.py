@@ -1,5 +1,6 @@
 """Local collective acceptance routes. Not an authenticated production service."""
 import json
+import hashlib
 import os
 from pathlib import Path
 from typing import Literal
@@ -12,6 +13,8 @@ from src.api.review_store import ReviewConflict, get_review_store
 
 ROOT = Path(__file__).resolve().parents[2]
 router = APIRouter(prefix='/api/v1/review', tags=['local human review'])
+FAIRVIEW_FOLDER=ROOT/'artifacts/m5_mouhib_fairview_20261216'
+FAIRVIEW_FRAMES=('1662418028_+00239.jpg','1662418088_+00299.jpg','1662418149_+00360.jpg')
 
 
 class Decision(BaseModel):
@@ -43,6 +46,31 @@ def capabilities():
 @router.get('/alerts')
 def alerts(limit: int = Query(default=50, ge=1, le=200), store=Depends(get_review_store)):
     return store.list(limit)
+
+
+@router.get('/examples/fairview/evidence')
+def fairview_evidence():
+    try:
+        manifest=json.loads((FAIRVIEW_FOLDER/'evidence_receipt_20261217.json').read_text(encoding='utf-8'))
+    except FileNotFoundError:
+        raise HTTPException(404, 'Réception des trois frames non installée.')
+    if tuple(f['filename'] for f in manifest['frames'])!=FAIRVIEW_FRAMES:
+        raise HTTPException(503, 'Manifeste de preuve incohérent.')
+    return manifest
+
+
+@router.get('/examples/fairview/evidence/{frame_index}/image')
+def fairview_evidence_image(frame_index: int):
+    if not 0<=frame_index<len(FAIRVIEW_FRAMES):
+        raise HTTPException(404, 'Frame inconnue.')
+    manifest=fairview_evidence()
+    try:
+        content=(FAIRVIEW_FOLDER/FAIRVIEW_FRAMES[frame_index]).read_bytes()
+    except FileNotFoundError:
+        raise HTTPException(404, 'Frame reçue non installée.')
+    if hashlib.sha256(content).hexdigest()!=manifest['frames'][frame_index]['sha256']:
+        raise HTTPException(503, 'Empreinte de la frame différente de la réception.')
+    return Response(content,media_type='image/jpeg',headers={'X-Content-Type-Options':'nosniff'})
 
 
 @router.post('/examples/fairview')
