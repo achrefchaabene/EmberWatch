@@ -256,6 +256,8 @@ class AnnotationSession:
         split: DatasetSplit = DatasetSplit.TRAIN,
         image_root: Path = DEFAULT_IMAGE_ROOT,
         context_ratio: float = DEFAULT_CONTEXT_RATIO,
+        *,
+        bound_run=None,
     ):
 
         # Vérifier l'identité déclarée de l'annotateur.
@@ -302,6 +304,56 @@ class AnnotationSession:
 
         # Empreinte par chemin d'image, commune à toutes ses ROI.
         self._observed_image_hashes = {}
+
+        # Conserver la liaison de provenance de la session.
+        self._bound_run = bound_run
+
+        # Le mode historique reste disponible pour les
+        # anciennes interfaces et les tests synthetiques.
+        # Le parcours de production devra exiger bound_run.
+        if bound_run is not None:
+
+            from src.false_alarms.provenance_binding import (
+                BoundMiningRun,
+                require_bound_candidate,
+            )
+
+            if not isinstance(bound_run, BoundMiningRun):
+                raise TypeError("Invalid bound mining run")
+
+            if bound_run.mining_run != mining_run:
+                raise ValueError(
+                    "Session mining provenance mismatch"
+                )
+
+            # Initialiser les hashes AVANT la premiere
+            # consultation des images.
+            for loaded in candidates:
+
+                binding = require_bound_candidate(
+                    bound_run,
+                    loaded,
+                )
+
+                image_path = loaded.candidate.image_path
+
+                previous_hash = (
+                    self._observed_image_hashes.get(
+                        image_path
+                    )
+                )
+
+                if (
+                    previous_hash is not None
+                    and previous_hash != binding.image_sha256
+                ):
+                    raise ValueError(
+                        "Conflicting reference image hashes"
+                    )
+
+                self._observed_image_hashes[image_path] = (
+                    binding.image_sha256
+                )
 
         # Index permettant une navigation directe par identifiant.
         self._candidate_index = {
@@ -805,6 +857,8 @@ class AnnotationSession:
         mining_run: LoadedMiningRun,
         database_path: str | Path,
         image_root: str | Path = DEFAULT_IMAGE_ROOT,
+        *,
+        bound_run=None,
     ) -> "AnnotationSession":
         """
         Restaurer une session depuis la base SQLite.
@@ -818,6 +872,7 @@ class AnnotationSession:
         from src.false_alarms.annotation_store import (
             load_stored_session,
             load_annotation_history,
+            validate_stored_conversion_binding,
         )
 
         from src.false_alarms.roi_extractor import (
@@ -831,10 +886,30 @@ class AnnotationSession:
         )
 
         # 2. Charger et valider tout l'historique.
+        # Verifier la liaison persistante avant
+        # de charger les annotations historiques.
+        # Une ancienne session M2 non liee reste
+        # conservee, mais ne peut pas reprendre le
+        # parcours de production avec une provenance absente.
+        if (
+            stored_session.prediction_source == "m2"
+            and bound_run is None
+        ):
+            raise ValueError(
+                "Persistent M2 restoration requires a bound mining run"
+            )
+
+        validate_stored_conversion_binding(
+            session=stored_session,
+            mining_run=mining_run,
+            bound_run=bound_run,
+        )
+
         history = load_annotation_history(
             session=stored_session,
             mining_run=mining_run,
             database_path=database_path,
+            bound_run=bound_run,
         )
 
         # 3. Reconstruire la session avec ses
@@ -845,6 +920,7 @@ class AnnotationSession:
             split=stored_session.split,
             image_root=image_root,
             context_ratio=stored_session.context_ratio,
+            bound_run=bound_run,
         )
 
         # Structures temporaires : aucune restauration
@@ -866,6 +942,24 @@ class AnnotationSession:
             ]
 
             image_path = candidate.candidate.image_path
+
+            # Comparer chaque annotation historique
+            # a la reference originale de conversion.
+            if bound_run is not None:
+
+                reference_hash = (
+                    session._observed_image_hashes.get(
+                        image_path
+                    )
+                )
+
+                if (
+                    reference_hash is None
+                    or annotation.image_sha256 != reference_hash
+                ):
+                    raise ValueError(
+                        "Stored annotation conversion hash mismatch"
+                    )
 
             previous_hash = observed_image_hashes.get(
                 image_path
@@ -909,7 +1003,9 @@ class AnnotationSession:
 
         session._latest_annotations = latest_annotations
 
-        session._observed_image_hashes = (
+        # Conserver aussi les references des images
+        # qui n'ont pas encore ete consultees.
+        session._observed_image_hashes.update(
             observed_image_hashes
         )
 
@@ -975,6 +1071,8 @@ class AnnotationSession:
         split: DatasetSplit = DatasetSplit.TRAIN,
         image_root: str | Path = DEFAULT_IMAGE_ROOT,
         context_ratio: float = DEFAULT_CONTEXT_RATIO,
+        *,
+        bound_run=None,
     ) -> "AnnotationSession":
         """Creer une nouvelle session avec sauvegarde SQLite."""
 
@@ -986,12 +1084,23 @@ class AnnotationSession:
         )
 
         # 1. Valider et construire la session applicative.
+        # Toute nouvelle session persistante M2
+        # doit disposer de sa provenance de conversion.
+        if (
+            mining_run.prediction_source == "m2"
+            and bound_run is None
+        ):
+            raise ValueError(
+                "Persistent M2 session requires a bound mining run"
+            )
+
         session = cls(
             mining_run=mining_run,
             annotator_id=annotator_id,
             split=split,
             image_root=image_root,
             context_ratio=context_ratio,
+            bound_run=bound_run,
         )
 
         # 2. Construire les metadonnees persistantes.
@@ -1000,6 +1109,7 @@ class AnnotationSession:
             annotator_id=annotator_id,
             split=split,
             context_ratio=session._context_ratio,
+            bound_run=bound_run,
         )
 
         # 3. Initialiser et verifier la base SQLite.
@@ -1011,6 +1121,7 @@ class AnnotationSession:
         register_annotation_session(
             session=stored_session,
             database_path=resolved_path,
+            bound_run=bound_run,
         )
 
         # 5. Activer la persistance apres enregistrement.
@@ -1041,4 +1152,5 @@ class AnnotationSession:
             annotation=annotation,
             mining_run=self._mining_run,
             database_path=self._database_path,
+            bound_run=self._bound_run,
         )
