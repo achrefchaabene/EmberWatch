@@ -33,10 +33,10 @@ Format inspiré de Mitchell et al., *Model Cards for Model Reporting* (2019). To
 | Autres mois | 68 | 74 % | 3 % | — |
 
 - **Nuit : le principal angle mort.** La fumée n'est visible que si elle est éclairée. Le modèle a été entraîné presque uniquement sur des images de jour. → Un humain ou un autre capteur (infrarouge thermique) doit prendre le relais la nuit.
-- **Soleil bas, brume, contre-jour.** La détection baisse et le délai s'allonge. Les fausses alertes de l'été (10 %) viennent surtout de la brume de chaleur et des nuages bas.
-- **Leurres persistants.** Quelques caméras concentrent les fausses alertes (`lp-e`, `cp-w`, `sm-w`, `stgo-s`, `ws-w`) : des reliefs ou des nuages fixes avec un score élevé pendant des dizaines de minutes. La persistance 2/3 ne les filtre pas. → Ce sont des négatifs durs pour M2 v2.
+- **Soleil bas, brume, contre-jour.** La détection baisse et le délai s'allonge. Des panaches pourtant nets, sombres ou à contre-jour, plafonnent à 0,33–0,54 sans tenir 2 images sur 3 (4 feux manqués sur le test, section 13.16 du bilan).
+- **Leurres réels (vérifiés image par image sur le test).** Rideaux de pluie sous un orage (`hp-e`, `stgo-s`), boîtier de la caméra dans le champ (`cp-w`, à deux dates), reflet de lac (`lp-e`), objectif sale (`bm-e`). Ils durent souvent plus de 10 min : la persistance 2/3 ne les filtre pas. → Masques de zone par caméra pour les leurres fixes ; négatifs d'orages pour la pluie.
 - **Fumée lointaine ou très fine.** 20 % des séquences de validation ne sont détectées par aucun réglage : panaches de quelques pixels à 3072 px, réduits à 640 px en image entière. SAHI les voit mieux, mais au prix de 34 à 56 % de séquences en fausse alerte.
-- **Fumée avant l'heure déclarée.** Au moins un cas (`hp-e-mobo-c`) déclenche 1,5 min avant l'ignition officielle : c'est probablement une vraie fumée, mais elle est comptée comme fausse alerte. Le label FIgLib est l'heure déclarée, pas l'heure visible.
+- **Fumée avant l'heure déclarée.** Sur le test, 3 des 10 « fausses alertes » sont de vraies fumées visibles 26 à 40 min avant l'ignition officielle (`ws-w`, `sm-w`, `mlo-s`). Le label FIgLib est l'heure déclarée, pas l'heure visible : le taux réel de fausse alerte est plutôt de 4,6 % que de 6,6 %.
 
 **Biais et portée.**
 - Les données viennent des États-Unis (Californie) et du Brésil, aucune de Tunisie. Les résultats sur le terrain tunisien (végétation, lumière, poussière) restent **à vérifier qualitativement** (règle P5 du CDC).

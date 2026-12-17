@@ -910,7 +910,7 @@ Toutes partent de `best.pt`, avec 30 époques, `lr0 = 0.001` et le même `seed`.
 | Validation 2022–2023 | 0 % (0 sur 59) | 63 % | 11 min | — |
 | **Test 2024–2026** | **6,6 % (10 sur 152)** | **75 %** | **11 min** | 13 % / 37 % / 62 % |
 
-- **Ce qu'on voit.** Le réglage tient sur des données jamais utilisées pour le choisir : le délai est identique et la détection est même meilleure. Les fausses alertes se concentrent sur quelques caméras, avec des leurres persistants : `lp-e-mobo-c` (37 images sur 40), `cp-w-mobo-c` (36 sur 40, déjà problématique en validation), `sm-w-mobo-c`, `stgo-s`. Un cas (`hp-e-mobo-c`, 1,5 min avant l'ignition) est probablement une vraie fumée visible avant l'heure déclarée.
+- **Ce qu'on voit.** Le réglage tient sur des données jamais utilisées pour le choisir : le délai est identique et la détection est même meilleure. Les fausses alertes se concentrent sur quelques caméras, avec des leurres persistants : `lp-e-mobo-c` (37 images sur 40), `cp-w-mobo-c` (36 sur 40, déjà problématique en validation), `sm-w-mobo-c`, `stgo-s`. *Corrigé par l'analyse visuelle (section 13.16) :* le cas `hp-e-mobo-c` (1,5 min avant l'ignition) est un rideau de pluie, et ce sont `ws-w`, `sm-w` et `mlo-s` qui montrent de vraies fumées avant l'heure déclarée.
 - **Transparence.** Les scores de l'image entière sur le test figuraient déjà dans la section 9, au niveau de l'image seule. La combinaison choisie (persistance 2/3) n'avait jamais été mesurée sur le test avant cette mesure unique. Le test ne sert plus désormais à aucun réglage.
 
 **5. Par rapport aux objectifs de la section 13.4.** L'objectif de fausses alertes du système (≤ 10 %) est atteint dès maintenant, sans réentraînement. Ceux de détection (≥ 90 %) et de délai (≤ 5 min) ne le sont pas : c'est ce que M2 v2 (Phase 2) doit améliorer, en remontant la détection **sans** remonter les fausses alertes. La sélection des expériences E1 à E3 se fera donc sur ce réglage : le moins de séquences en fausse alerte, à détection ≥ 63 % sur la validation.
@@ -1055,7 +1055,7 @@ Les model cards de M2, de la version embarquée et de M3 v1 sont dans `model-car
   - Le détecteur est fiable de jour.
   - La nuit est le principal angle mort (3 feux sur 16), car une fumée non éclairée est invisible pour une caméra visible.
   - Le soleil bas retarde la détection.
-  - L'été double les fausses alertes, à cause de la brume de chaleur et des nuages bas.
+  - L'été double les fausses alertes. L'analyse visuelle (section 13.16) montre surtout des orages d'été (rideaux de pluie) et de vraies fumées avant l'heure déclarée.
 - **Décision.** La model card précise que M2 **ne couvre pas la nuit** : un opérateur ou un capteur thermique doit prendre le relais. Les leurres d'été et des caméras à risque sont la cible des négatifs durs de M2 v2.
 
 ### 13.14 M2 v2 (E1) : fine-tuning avec des négatifs durs de tours (16 décembre 2026)
@@ -1104,6 +1104,98 @@ Les model cards de M2, de la version embarquée et de M3 v1 sont dans `model-car
 
 **Fichiers :** `m2v2_e1_results.json`, `results.csv` (courbes), `m2v2_negatives.csv`, `m2v2_val_grid.csv`, `val_scores.csv` et `test_scores.csv` (archive `m2v2_results.zip`), ainsi que `val_fine_grid.csv` et `test_compare.json`.
 
+### 13.15 Comparaison RT-DETR / YOLOv8s (17 décembre 2026)
+
+**Pourquoi.** Le cahier des charges (M2) demande de comparer YOLO à un détecteur de type transformer. RT-DETR est le transformer temps réel de référence dans Ultralytics. Il est souvent présenté comme plus précis que YOLO à vitesse égale sur COCO.
+
+**Ce qui a été fait.** Notebook Kaggle `emberwatch-m2-rtdetr`, GPU T4, 7 h 16.
+1. **Même jeu que v1.** D-Fire + HPWREN reconstruits avec le même code ; le split 14 663 / 3 198 / 4 403 est vérifié dans le code.
+2. **RT-DETR-L** pré-entraîné COCO. Taille 640, mêmes augmentations que v1 (mosaïque, échelle, miroir, HSV, nos Albumentations), même graine.
+   - Seul l'optimiseur change : AdamW, lr 1e-4, batch 8. Un transformer diverge avec le SGD 0,01 de YOLO, et prend environ 4 fois plus de mémoire.
+   - Budget fixé à 6,5 h, soit **26 époques** (v1 : 84). Le mAP de validation plafonne sur les 4 dernières époques (0,804–0,808) : un entraînement plus long gagnerait peu.
+3. **Règle de décision fixée avant le run.** RT-DETR remplace YOLOv8s seulement si, sur la validation FIgLib 2022–2023, il fait au plus autant de fausses alertes que v1 (0,38, 2/3) à détection au moins égale, et tourne en moins de 10 s par image sur CPU. Le test 2024–2026 n'est mesuré que dans ce cas.
+
+![RT-DETR-L contre YOLOv8s v1 : courbe d'apprentissage et compromis détection / fausse alerte sur la validation FIgLib](figures/m2_rtdetr_vs_yolo.png)
+
+**Résultats**
+
+| | YOLOv8s v1 (retenu) | RT-DETR-L |
+|---|---|---|
+| Paramètres / poids | **11,1 M / 22,5 Mo** | 32,8 M / 66,2 Mo |
+| Calcul (GFLOPs, 640) | **28,4** | 105,3 |
+| Test D-Fire + HPWREN : mAP@0,5 | **0,844** | 0,805 |
+| Test D-Fire + HPWREN : mAP@0,5:0,95 | **0,527** | 0,470 |
+| Précision / rappel (test D-Fire) | 0,828 / **0,806** | **0,849** / 0,747 |
+| Inférence GPU T4 (modèle seul, lot de 16) | **6,2 ms** | 38,8 ms |
+| CPU 4 cœurs, image FIgLib complète (lecture comprise) | **175 ms** | 804 ms |
+| Validation FIgLib, réglage à détection égale (62,7 %) | **0 % de fausse alerte** (0,38, 2/3) | 8,5 % (0,55, 2/3) |
+| Validation FIgLib, détection à 0 % de fausse alerte | **62,7 %** | 33,9 % (0,75, 2/3) |
+| Validation FIgLib, meilleur F1 séquence | **0,781** (0,20, 2/3) | 0,764 (0,45, 1/1, 15 % de fausse alerte) |
+
+- **Ce qu'on voit.**
+  - **RT-DETR est moins bon partout**, sauf pour la précision par boîte sur D-Fire (0,849 contre 0,828). Il est un peu plus prudent sur les boîtes, mais il manque plus de fumée.
+  - Sur les tours FIgLib, il fait **beaucoup plus de détections avant l'ignition** : 2,6 % des images sans fumée dépassent son seuil, contre 0,13 % pour v1 à 0,38. Pour détecter autant de feux que v1, il faut accepter 8,5 % de séquences en fausse alerte, contre 0 %.
+  - Il détecte plus tôt à seuil bas (délai médian 5 min à 0,20), mais au prix de 30 à 40 % de séquences en fausse alerte : inutilisable sur des tours.
+  - Il est **4,6 fois plus lent sur CPU** et 6 fois plus lent sur GPU, pour 3 fois plus de paramètres. Il reste sous le budget du cahier des charges (une image toutes les 10 s par caméra), mais une même machine suivrait 4 à 5 fois moins de caméras.
+- **La règle fixée à l'avance n'est pas remplie.** Le test 2024–2026 n'a donc **pas** été utilisé pour cette expérience.
+- **Pourquoi, probablement.**
+  1. **Moins de données qu'il n'en faut à un transformer.** 14 663 images, c'est peu pour RT-DETR, qui apprend ses requêtes d'objets sans a priori local. YOLO, convolutif, généralise mieux sur un petit jeu.
+  2. **La fumée est une cible diffuse, sans bord net.** L'appariement un-à-un de DETR (algorithme hongrois) récompense des boîtes bien délimitées ; les panaches fins ou étalés s'y prêtent mal.
+  3. **Moins d'époques** (26 contre 84). C'est une limite de la comparaison, mais la courbe plafonne : ce n'est pas l'explication principale.
+
+**Décision.** **On garde YOLOv8s v1.** Il est plus précis sur D-Fire, bien meilleur sur les tours à fausse alerte égale, 4,6 fois plus rapide sur CPU et 3 fois plus léger. RT-DETR est documenté comme une comparaison faite selon le cahier des charges, avec un protocole fixé avant le run et un test non consommé.
+
+**Fichiers :** `rtdetr_results.json`, `results.csv` (courbes), `rtdetr_val_grid.csv`, `val_scores.csv`, `args.yaml` (projet `m2-rtdetr/`), poids `m2_rtdetr_l_best.pt` dans `rtdetr_results.zip`.
+
+### 13.16 Analyse d'erreurs par catégorie (17 décembre 2026)
+
+**Pourquoi.** Le cahier des charges demande une analyse des erreurs : feux manqués et fausses alertes, classés par catégorie. On l'a faite sur le test FIgLib 2024–2026, avec le réglage livré (image entière, 0,38, 2 images sur 3). Rien n'a été réglé à nouveau : on regarde seulement les erreurs.
+
+**Méthode.**
+1. **Classement à partir des scores** (`test_error_catalogue.csv`) : moment de la première alerte, durée de l'alerte, caméra, heure, score maximal après l'ignition.
+2. **Classement visuel.** Le notebook Kaggle `emberwatch-m2-error-analysis-sheets` (CPU, 2 min) dessine une planche par erreur, soit 48 planches :
+   - pour les fausses alertes, l'image sans fumée au score le plus haut, avec la boîte et un zoom ;
+   - pour les feux manqués, les images à +5, +15 et +30 min, et l'image au meilleur score.
+   
+   Chaque planche a été regardée et rangée dans une seule cause.
+
+![Exemples d'erreurs de M2 sur le test FIgLib 2024–2026](figures/m2_erreurs_exemples.png)
+
+**Les 10 séquences en fausse alerte**
+
+| Cause visuelle | Séquences | Caméras | Ce qu'on en tire |
+|---|---|---|---|
+| **Vraie fumée avant l'heure d'ignition déclarée** | 3 | ws-w (−26 min), sm-w (−38 min), mlo-s (−40 min) | Le modèle a raison : c'est l'**étiquette** FIgLib (offset 0) qui est en retard, ou un autre feu visible. |
+| Rideau de pluie sous un orage | 3 | hp-e, stgo-s (couleur et mono, même vue) | Un leurre gris et vertical, très proche d'une fumée. Il est absent de D-Fire. |
+| Boîtier de la caméra dans le champ | 2 | cp-w (2025 et 2026) | Un leurre fixe, propre à une caméra : un **masque de zone** par caméra le supprime. |
+| Reflet d'un lac | 1 | lp-e | Leurre fixe : même remède. |
+| Objectif sale (tache floue) | 1 | bm-e | Problème de maintenance : à signaler par une alerte « caméra », pas « feu ». |
+
+- **Fausses alertes réelles : 7 sur 152 séquences (4,6 %), au lieu de 10 (6,6 %),** si on retire les 3 vraies fumées. On garde le chiffre officiel de 6,6 % dans le rapport, car le label FIgLib est la référence fixée à l'avance. Mais on signale le biais : l'heure déclarée arrive parfois après la première fumée visible.
+- Les vrais leurres sont soit **fixes** (boîtier, lac, tache), soit **météo** (pluie d'orage). Les leurres fixes se règlent par un masque par caméra, sans réentraîner. La pluie demande des exemples négatifs d'orages.
+
+**Les 38 feux manqués**
+
+| Cause visuelle | Séquences | Lecture |
+|---|---|---|
+| Aucune fumée visible à cette résolution | 11 | Hors champ, derrière le relief, ou plus petite que quelques pixels. Aucun détecteur d'image ne peut la voir : il faudrait une autre caméra ou une meilleure résolution. |
+| Nuit | 10 | On ne voit que des flammes ou des lumières de ville. M2 est un détecteur de **fumée** de jour : il faudrait une caméra thermique ou un détecteur de flammes. |
+| Fumée lointaine et fine dans la brume | 7 | Le panache fait quelques pixels après réduction à 640 px. SAHI 1024 en verrait une partie, au prix de fausses alertes (section 13.9). |
+| Aube ou crépuscule, faible lumière | 4 | Peu de contraste et ciel saturé. |
+| Fumée visible mais atypique : panache noir ou contre-jour | 4 | **Les erreurs les plus gênantes.** La fumée est nette à l'œil (86Fire, fumée noire du 28/01/2026, Getty, Henderson). Le modèle monte à 0,33–0,54 sans tenir 2 images sur 3. D-Fire a surtout des fumées claires sur fond de ciel. |
+| Caméra mono : ciel surexposé ou orage | 2 | Une image presque blanche, ou un orage qui cache la fumée. |
+
+- **21 manqués sur 38 sont hors de portée d'un détecteur de fumée sur une image visible** : rien de visible (11) ou nuit (10). Sur les 17 autres, la fumée est visible mais lointaine, sombre, à contre-jour ou en faible lumière : ce sont les cas à cibler.
+- Par l'image seule, la limite atteignable est donc d'environ **(114 + 17) / 152 = 86 % de détection** sur ce test, et non 100 %.
+
+**Ce qui en découle (perspectives, non faites ici) :**
+1. Des **masques de zone par caméra** pour les leurres fixes (boîtier, lac). C'est le remède le moins cher, et il ne demande pas de réentraînement.
+2. Ajouter des **négatifs d'orages** (rideaux de pluie) et des **positifs de fumées sombres ou à contre-jour**, par exemple Pyro-SDIS ou les images de tours FIgLib 2016–2021 avec boîtes.
+3. Une **détection de flammes ou une caméra thermique la nuit** : hors du périmètre de M2.
+4. **Revoir les étiquettes** des 3 séquences où la fumée précède l'heure déclarée, en accord avec Ghofrane (M1) pour la taxonomie commune.
+
+**Fichiers :** `m2-error-analysis/test_error_catalogue.csv` (une ligne par séquence, avec les catégories par score et visuelle), `analyse_erreurs_test.md`, `notebooks/emberwatch-m2-error-sheets.ipynb`, la figure `m2_erreurs_exemples.png`, et les 48 planches (`error_sheets.zip`).
+
 ---
 
 ## 14. Limites, décisions et prochaines étapes
@@ -1136,6 +1228,8 @@ Les model cards de M2, de la version embarquée et de M3 v1 sont dans `model-car
 | M2 v2 (E1) non retenu ; v1 conservé (16 décembre) | Sur la validation, aucun checkpoint n'atteint la détection de v1 sans fausse alerte ; sur le test, F1 0,822–0,827 contre 0,832 |
 | Règle d'alerte : entrée 2/3 ≥ 0,38, sortie après 10 min < 0,30 (16 décembre) | Aucune ré-activation sur la validation ; sur le test, alertes continues (96 %) et épisodes de fausse alerte divisés par 2 |
 | M3 v1 non retenu, pas de fusion M2 + M3 (16 décembre) | Sur-apprentissage dès l'époque 1 ; F1 test 0,730 contre 0,826 ; la fusion n'apporte rien sur la validation |
+| RT-DETR-L non retenu ; YOLOv8s v1 conservé (17 décembre) | mAP@0,5 D-Fire 0,805 contre 0,844 ; sur la validation FIgLib, 8,5 % de fausse alerte à détection égale contre 0 % ; 4,6 × plus lent sur CPU (section 13.15) |
+| Erreurs du test classées par cause visuelle (17 décembre) | 3 des 10 fausses alertes sont de vraies fumées avant l'heure déclarée ; 21 des 38 manqués sont invisibles ou de nuit (section 13.16) |
 
 **Prochaines étapes :**
 1. **M2 v2 (Phase 2)** : E1 a été fait (section 13.14), sans gain. Ce qui reste à faire : choisir le checkpoint sur FIgLib, utiliser plus de négatifs durs et moins d'aléatoires, ajouter des fumées de tours (Pyro-SDIS). Le plan initial était : négatifs durs des images avant ignition FIgLib 2016–2021 (jamais du test), en priorité sur les caméras à leurres persistants (`cp-w`, `bh-s`, `smer-tcs3`, `tp-w`, `bm-s`). But : remonter la détection et la précocité du réglage « image entière + 2/3 » sans remonter les fausses alertes, en sélectionnant sur la validation 2022–2023.
