@@ -22,9 +22,9 @@ class Decision(BaseModel):
 
     @field_validator('reviewer', 'reason')
     @classmethod
-    def clean(cls, value):
+    def clean(cls, value, info):
         value = value.strip()
-        if len(value) < 2:
+        if len(value) < (3 if info.field_name == 'reason' else 2):
             raise ValueError('Une justification et un nom sont requis.')
         return value
 

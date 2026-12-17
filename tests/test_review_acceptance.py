@@ -48,10 +48,12 @@ def test_reject_missing_or_forged_decision_fields(review_client):
     r=c.post('/api/v1/review/examples/fairview').json()
     url=f"/api/v1/review/alerts/{r['alert_id']}/decisions"
     valid=dict(status='CONFIRMED',reviewer='Achref',reason='Test humain',expected_revision=0)
-    for delta in [dict(reviewer=' '),dict(reason='  '),dict(status='AUTO_CONFIRMED'),dict(expected_revision=True)]:
+    for delta in [dict(reviewer=' '),dict(reason='  '),dict(reason=' ab '),dict(status='AUTO_CONFIRMED'),dict(expected_revision=True)]:
         assert c.post(url,json=dict(valid,**delta)).status_code==422
     assert c.post('/api/v1/review/alerts/unknown/decisions',json=valid).status_code==404
     assert c.get('/api/v1/review/alerts/unknown/image').status_code==404
+    headers={'Origin':'https://unrelated.example','Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type'}
+    assert c.options(url,headers=headers).status_code==400
 
 
 def test_fairview_m5_and_forecast_remain_separate(review_client):

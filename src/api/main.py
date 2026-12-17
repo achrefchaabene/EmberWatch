@@ -21,7 +21,9 @@ app.include_router(detection_router)
 app.include_router(review_router)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Tighten this to the dashboard domain before deployment.
+    # The review service has no authentication: local browser clients only.
+    allow_origins=[],
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )

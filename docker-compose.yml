@@ -5,7 +5,7 @@ services:
     build: .
     image: emberwatch-api
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     environment:
       # Retained M2 setting: full frame (no SAHI); the alert rule is fixed in src/detection/alert_rule.py
       EMBERWATCH_TILING: "0"

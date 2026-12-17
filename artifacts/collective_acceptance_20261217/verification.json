@@ -8,7 +8,6 @@
     "warnings": 6,
     "passing_subtests": 541
   },
-  "after_connection_close_fix": "targeted suite: 9 passed, 1 skipped",
   "api_checks": 17,
   "browser_observed": [
     "received replay import",
@@ -24,5 +23,6 @@
   "reason": "M2 detector weights absent",
   "team_acceptance_signed": false,
   "field_validated": false,
-  "service": "http://127.0.0.1:8004/"
+  "service": "http://127.0.0.1:8004/",
+  "after_connection_close_and_local_origin_fixes": "targeted suite: 16 passed, 1 skipped"
 }
