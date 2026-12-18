@@ -54,6 +54,9 @@ from src.false_alarms.roi_extractor import (
 # Version du schéma de persistance SQLite.
 STORE_VERSION = 1
 
+# Version physique de la base SQLite.
+DATABASE_SCHEMA_VERSION = 2
+
 # Emplacement local de la base de données.
 # Le répertoire data/processed est exclu de Git.
 DEFAULT_STORE_PATH = Path(
@@ -99,6 +102,9 @@ class StoredAnnotationSession:
     total_candidates: int
 
     store_version: int = STORE_VERSION
+
+    # Empreinte optionnelle pour les sessions historiques.
+    conversion_report_sha256: str | None = None
 
     def __post_init__(self) -> None:
         """Vérifier l'intégrité des métadonnées de session."""
@@ -172,6 +178,19 @@ class StoredAnnotationSession:
         ):
             raise ValueError("Unsupported store version")
 
+        # Reserver la liaison aux sessions M2.
+        if self.conversion_report_sha256 is not None:
+
+            if self.prediction_source != "m2":
+                raise ValueError(
+                    "Synthetic session cannot bind M2 conversion"
+                )
+
+            validate_sha256(
+                self.conversion_report_sha256,
+                "conversion_report_sha256",
+            )
+
     @property
     def is_synthetic(self) -> bool:
         """Identifier une session de démonstration."""
@@ -188,6 +207,8 @@ def create_stored_session(
     annotator_id: str,
     split: DatasetSplit = DatasetSplit.TRAIN,
     context_ratio: float = DEFAULT_CONTEXT_RATIO,
+    *,
+    bound_run=None,
 ) -> StoredAnnotationSession:
     """Construire les métadonnées d'une nouvelle session."""
 
@@ -215,6 +236,27 @@ def create_stored_session(
         split,
     )
 
+    # Recuperer la provenance de conversion.
+    conversion_hash = None
+
+    if bound_run is not None:
+
+        from src.false_alarms.provenance_binding import (
+            BoundMiningRun,
+        )
+
+        if not isinstance(bound_run, BoundMiningRun):
+            raise TypeError("Invalid bound mining run")
+
+        if bound_run.mining_run != mining_run:
+            raise ValueError(
+                "Stored session mining provenance mismatch"
+            )
+
+        conversion_hash = (
+            bound_run.conversion_report_sha256
+        )
+
     # Construire une session avec un identifiant unique
     # et un horodatage UTC.
     return StoredAnnotationSession(
@@ -236,6 +278,7 @@ def create_stored_session(
         context_ratio=float(context_ratio),
         total_candidates=len(candidates),
         store_version=STORE_VERSION,
+        conversion_report_sha256=conversion_hash,
     )
 
 
@@ -352,7 +395,7 @@ def connect_annotation_store(
 # 5. Schéma SQLite et contraintes d'intégrité
 # =========================================================
 
-SCHEMA_STATEMENTS = (
+LEGACY_SCHEMA_STATEMENTS = (
 
     # Table des sessions persistantes.
     """
@@ -579,6 +622,99 @@ SCHEMA_STATEMENTS = (
     """,
 )
 
+
+
+# Extension additive du schema historique.
+PROVENANCE_SCHEMA_STATEMENTS = (
+
+    """
+    CREATE TABLE IF NOT EXISTS session_conversion_bindings (
+        session_id TEXT PRIMARY KEY NOT NULL,
+
+        conversion_report_sha256 TEXT NOT NULL
+            CHECK (
+                length(conversion_report_sha256) = 64
+                AND conversion_report_sha256
+                    NOT GLOB '*[^0-9a-f]*'
+            ),
+
+        FOREIGN KEY (session_id)
+            REFERENCES annotation_sessions(session_id)
+            ON DELETE RESTRICT
+            DEFERRABLE INITIALLY DEFERRED
+    )
+    """,
+
+    # Interdire la modification des liaisons.
+    """
+    CREATE TRIGGER IF NOT EXISTS
+        prevent_conversion_binding_update
+    BEFORE UPDATE ON session_conversion_bindings
+    BEGIN
+        SELECT RAISE(
+            ABORT,
+            'Conversion binding is immutable'
+        );
+    END
+    """,
+
+    # Interdire la suppression des liaisons.
+    """
+    CREATE TRIGGER IF NOT EXISTS
+        prevent_conversion_binding_delete
+    BEFORE DELETE ON session_conversion_bindings
+    BEGIN
+        SELECT RAISE(
+            ABORT,
+            'Conversion binding deletion is forbidden'
+        );
+    END
+    """,
+
+    # Une liaison doit preceder la creation de sa session.
+    """
+    CREATE TRIGGER IF NOT EXISTS
+        prevent_retroactive_conversion_binding
+    BEFORE INSERT ON session_conversion_bindings
+    WHEN EXISTS (
+        SELECT 1
+        FROM annotation_sessions
+        WHERE session_id = NEW.session_id
+    )
+    BEGIN
+        SELECT RAISE(
+            ABORT,
+            'Retroactive conversion binding is forbidden'
+        );
+    END
+    """,
+
+    # Refuser une session synthetique avec une liaison M2.
+    """
+    CREATE TRIGGER IF NOT EXISTS
+        prevent_synthetic_conversion_binding
+    BEFORE INSERT ON annotation_sessions
+    WHEN NEW.prediction_source != 'm2'
+        AND EXISTS (
+            SELECT 1
+            FROM session_conversion_bindings
+            WHERE session_id = NEW.session_id
+        )
+    BEGIN
+        SELECT RAISE(
+            ABORT,
+            'Conversion binding requires an M2 session'
+        );
+    END
+    """,
+)
+
+SCHEMA_STATEMENTS = (
+    LEGACY_SCHEMA_STATEMENTS
+    + PROVENANCE_SCHEMA_STATEMENTS
+)
+
+
 def read_schema_definitions(
     connection: sqlite3.Connection,
 ) -> dict:
@@ -604,6 +740,8 @@ def read_schema_definitions(
 
 def validate_schema_definitions(
     connection: sqlite3.Connection,
+    *,
+    legacy: bool = False,
 ) -> None:
     """Comparer le schéma réel au schéma de référence."""
 
@@ -612,7 +750,13 @@ def validate_schema_definitions(
 
     try:
         # Reproduire le schéma officiel du stockage.
-        for statement in SCHEMA_STATEMENTS:
+        statements = (
+            LEGACY_SCHEMA_STATEMENTS
+            if legacy
+            else SCHEMA_STATEMENTS
+        )
+
+        for statement in statements:
             reference.execute(statement)
 
         # Lire les définitions générées par SQLite.
@@ -661,7 +805,11 @@ def initialize_annotation_store(
         ).fetchone()[0]
 
         # Refuser les versions non prises en charge.
-        if current_version not in (0, STORE_VERSION):
+        if current_version not in (
+            0,
+            STORE_VERSION,
+            DATABASE_SCHEMA_VERSION,
+        ):
             raise ValueError(
                 f"Unsupported database version: "
                 f"{current_version}"
@@ -692,12 +840,33 @@ def initialize_annotation_store(
 
             # Enregistrer la version du schéma.
             connection.execute(
-                f"PRAGMA user_version = {STORE_VERSION}"
+                f"PRAGMA user_version = "
+                f"{DATABASE_SCHEMA_VERSION}"
             )
+
+        elif current_version == STORE_VERSION:
+
+            # Verifier exactement le schema historique.
+            validate_schema_definitions(
+                connection,
+                legacy=True,
+            )
+
+            # Ajouter les nouveaux objets sous transaction.
+            for statement in PROVENANCE_SCHEMA_STATEMENTS:
+                connection.execute(statement)
+
+            connection.execute(
+                f"PRAGMA user_version = "
+                f"{DATABASE_SCHEMA_VERSION}"
+            )
+
+            # Ne pas inventer les anciennes provenances.
 
         # Vérifier la présence des objets obligatoires.
         required_objects = {
             ("table", "annotation_sessions"),
+            ("table", "session_conversion_bindings"),
             ("table", "annotations"),
 
             ("index", "idx_annotations_initial_revision"),
@@ -709,6 +878,10 @@ def initialize_annotation_store(
             ("trigger", "prevent_annotation_delete"),
             ("trigger", "prevent_session_update"),
             ("trigger", "prevent_session_delete"),
+            ("trigger", "prevent_conversion_binding_update"),
+            ("trigger", "prevent_conversion_binding_delete"),
+            ("trigger", "prevent_synthetic_conversion_binding"),
+            ("trigger", "prevent_retroactive_conversion_binding"),
         }
 
         actual_objects = {
@@ -915,6 +1088,8 @@ def initialize_annotation_store(
 def register_annotation_session(
     session: StoredAnnotationSession,
     database_path: str | Path = DEFAULT_STORE_PATH,
+    *,
+    bound_run=None,
 ) -> StoredAnnotationSession:
     """
     Enregistrer une nouvelle session dans la base SQLite.
@@ -938,6 +1113,42 @@ def register_annotation_session(
 
     # 2. Revalider les metadonnees avant leur persistance.
     session.__post_init__()
+
+    # Exiger une provenance de conversion pour toute
+    # nouvelle session M2 enregistree.
+    if session.prediction_source == "m2":
+
+        from src.false_alarms.provenance_binding import (
+            BoundMiningRun,
+        )
+
+        if bound_run is None:
+            raise ValueError(
+                "M2 session registration requires a bound mining run"
+            )
+
+        if not isinstance(bound_run, BoundMiningRun):
+            raise TypeError("Invalid bound mining run")
+
+        if session.conversion_report_sha256 is None:
+            raise ValueError(
+                "M2 session registration requires conversion SHA256"
+            )
+
+        # Reutiliser les controles de provenance existants.
+        validate_stored_conversion_binding(
+            session=session,
+            mining_run=bound_run.mining_run,
+            bound_run=bound_run,
+        )
+
+    # Une demonstration synthetique ne peut pas
+    # recevoir de provenance de conversion M2.
+    elif bound_run is not None:
+
+        raise ValueError(
+            "Synthetic session cannot bind M2 conversion"
+        )
 
     # 3. Initialiser et verifier la base de donnees.
     resolved_path = initialize_annotation_store(
@@ -970,6 +1181,25 @@ def register_annotation_session(
             raise ValueError(
                 "Annotation session already exists: "
                 f"{session.session_id}"
+            )
+
+        # Inserer la liaison avant sa session.
+        # La cle etrangere est verifiee au COMMIT.
+        # Sauvegarder la liaison dans la meme transaction.
+        if session.conversion_report_sha256 is not None:
+
+            connection.execute(
+                '''
+                INSERT INTO session_conversion_bindings (
+                    session_id,
+                    conversion_report_sha256
+                )
+                VALUES (?, ?)
+                ''',
+                (
+                    session.session_id,
+                    session.conversion_report_sha256,
+                ),
             )
 
         # 7. Inserer les metadonnees avec des parametres SQL.
@@ -1075,11 +1305,63 @@ def validate_store_session_binding(
 # 9. Sauvegarde persistante des annotations humaines
 # =========================================================
 
+
+
+def validate_stored_conversion_binding(
+    session: StoredAnnotationSession,
+    mining_run: LoadedMiningRun,
+    bound_run=None,
+) -> None:
+    """Verifier la provenance persistante de conversion."""
+
+    validate_store_session_binding(
+        session,
+        mining_run,
+    )
+
+    if bound_run is None:
+
+        if session.conversion_report_sha256 is not None:
+            raise ValueError(
+                "Stored session requires its bound mining run"
+            )
+
+        # Compatibilite temporaire des sessions historiques.
+        return
+
+    from src.false_alarms.provenance_binding import (
+        BoundMiningRun,
+    )
+
+    if not isinstance(bound_run, BoundMiningRun):
+        raise TypeError("Invalid bound mining run")
+
+    if bound_run.mining_run != mining_run:
+        raise ValueError(
+            "Stored session mining provenance mismatch"
+        )
+
+    if session.conversion_report_sha256 is None:
+        raise ValueError(
+            "Legacy session has no conversion binding"
+        )
+
+    if (
+        session.conversion_report_sha256
+        != bound_run.conversion_report_sha256
+    ):
+        raise ValueError(
+            "Stored session conversion SHA256 mismatch"
+        )
+
+
 def save_annotation(
     session: StoredAnnotationSession,
     annotation: HumanAnnotation,
     mining_run: LoadedMiningRun,
     database_path: str | Path = DEFAULT_STORE_PATH,
+    *,
+    bound_run=None,
 ) -> HumanAnnotation:
     """
     Ajouter une annotation humaine a une session existante.
@@ -1097,6 +1379,22 @@ def save_annotation(
     annotation.__post_init__()
 
     # 2. Verifier la provenance de la session.
+    # Refuser les nouvelles annotations M2
+    # sans provenance de conversion.
+    if (
+        session.prediction_source == "m2"
+        and bound_run is None
+    ):
+        raise ValueError(
+            "M2 annotation requires a bound mining run"
+        )
+
+    validate_stored_conversion_binding(
+        session=session,
+        mining_run=mining_run,
+        bound_run=bound_run,
+    )
+
     candidates = validate_store_session_binding(
         session,
         mining_run,
@@ -1113,6 +1411,30 @@ def save_annotation(
             "Annotation candidate does not belong "
             "to the session"
         )
+
+    # Verifier la reference originale de l'image.
+    if bound_run is not None:
+
+        from src.false_alarms.provenance_binding import (
+            require_bound_candidate,
+        )
+
+        loaded = next(
+            candidate
+            for candidate in candidates
+            if candidate.candidate_id
+            == annotation.candidate_id
+        )
+
+        binding = require_bound_candidate(
+            bound_run,
+            loaded,
+        )
+
+        if annotation.image_sha256 != binding.image_sha256:
+            raise ValueError(
+                "Annotation conversion image SHA256 mismatch"
+            )
 
     # 3. Verifier la liaison annotation-session.
     for field in (
@@ -1159,9 +1481,14 @@ def save_annotation(
         # 6. Verifier que la session existe.
         stored_session = connection.execute(
             """
-            SELECT *
+            SELECT
+                annotation_sessions.*,
+                session_conversion_bindings.conversion_report_sha256
             FROM annotation_sessions
-            WHERE session_id = ?
+            LEFT JOIN session_conversion_bindings
+                ON annotation_sessions.session_id
+                = session_conversion_bindings.session_id
+            WHERE annotation_sessions.session_id = ?
             """,
             (session.session_id,),
         ).fetchone()
@@ -1343,6 +1670,12 @@ def deserialize_stored_session(
         context_ratio=row["context_ratio"],
         total_candidates=row["total_candidates"],
         store_version=row["store_version"],
+
+        conversion_report_sha256=(
+            row["conversion_report_sha256"]
+            if "conversion_report_sha256" in row.keys()
+            else None
+        ),
     )
 
 
@@ -1437,9 +1770,14 @@ def load_stored_session(
         # 4. Rechercher la session demandee.
         row = connection.execute(
             """
-            SELECT *
+            SELECT
+                annotation_sessions.*,
+                session_conversion_bindings.conversion_report_sha256
             FROM annotation_sessions
-            WHERE session_id = ?
+            LEFT JOIN session_conversion_bindings
+                ON annotation_sessions.session_id
+                = session_conversion_bindings.session_id
+            WHERE annotation_sessions.session_id = ?
             """,
             (session_id,),
         ).fetchone()
@@ -1474,6 +1812,8 @@ def load_annotation_history(
     session: StoredAnnotationSession,
     mining_run: LoadedMiningRun,
     database_path: str | Path = DEFAULT_STORE_PATH,
+    *,
+    bound_run=None,
 ) -> tuple[HumanAnnotation, ...]:
     """
     Charger toutes les revisions d'une session.
@@ -1483,6 +1823,15 @@ def load_annotation_history(
     """
 
     # 1. Verifier la correspondance session-mining.
+    # Une session liee exige son rapport de conversion.
+    # Les anciennes sessions non liees restent consultables
+    # uniquement pour les besoins d'audit historique.
+    validate_stored_conversion_binding(
+        session=session,
+        mining_run=mining_run,
+        bound_run=bound_run,
+    )
+
     candidates = validate_store_session_binding(
         session,
         mining_run,
@@ -1516,9 +1865,14 @@ def load_annotation_history(
 
         stored_row = connection.execute(
             """
-            SELECT *
+            SELECT
+                annotation_sessions.*,
+                session_conversion_bindings.conversion_report_sha256
             FROM annotation_sessions
-            WHERE session_id = ?
+            LEFT JOIN session_conversion_bindings
+                ON annotation_sessions.session_id
+                = session_conversion_bindings.session_id
+            WHERE annotation_sessions.session_id = ?
             """,
             (session.session_id,),
         ).fetchone()
@@ -1663,6 +2017,28 @@ def load_annotation_history(
             candidate = candidate_index[
                 annotation.candidate_id
             ]
+
+            # Comparer chaque revision a la reference
+            # originale fournie par la conversion M2.
+            if bound_run is not None:
+
+                from src.false_alarms.provenance_binding import (
+                    require_bound_candidate,
+                )
+
+                binding = require_bound_candidate(
+                    bound_run,
+                    candidate,
+                )
+
+                if (
+                    annotation.image_sha256
+                    != binding.image_sha256
+                ):
+                    raise ValueError(
+                        "Historical annotation conversion "
+                        "image SHA256 mismatch"
+                    )
 
             image_path = candidate.candidate.image_path
 

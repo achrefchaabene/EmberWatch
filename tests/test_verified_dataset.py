@@ -58,6 +58,130 @@ class TestVerifiedDataset(unittest.TestCase):
         # Simuler la provenance M2 uniquement pour les tests.
         self.m2_run = self.create_declared_m2_run()
 
+        # Construire une provenance strictement reservee
+        # aux fixtures synthetiques de ce module.
+        self.bound_run = self.build_test_bound_run()
+
+    def build_test_bound_run(self):
+        """
+        Construire une liaison artificielle de test.
+
+        Ne pas utiliser cette fonction en production.
+        Elle ne valide aucune livraison M2 reelle.
+        """
+
+        from collections import Counter
+
+        from src.false_alarms.coordinate_transform import (
+            ImageDimensions,
+        )
+
+        from src.false_alarms.provenance_binding import (
+            FrameBinding,
+            BoundMiningRun,
+        )
+
+        # Regrouper les candidats provenant de la meme image.
+        candidates = (
+            self.m2_run.train_candidates
+            + self.m2_run.val_candidates
+        )
+
+        counts = Counter(
+            loaded.candidate.image_path
+            for loaded in candidates
+        )
+
+        bindings = {}
+
+        for loaded in candidates:
+
+            candidate = loaded.candidate
+
+            image_path = (
+                self.image_root
+                / candidate.image_path
+            )
+
+            # Calculer les empreintes sur les images
+            # artificielles effectivement utilisees.
+            image_hash = hashlib.sha256(
+                image_path.read_bytes()
+            ).hexdigest()
+
+            filename = Path(
+                candidate.image_path
+            ).name
+
+            binding = FrameBinding(
+                sequence=candidate.sequence_id,
+                filename=filename,
+                split=candidate.split,
+                offset=candidate.relative_seconds,
+                original_dimensions=ImageDimensions(
+                    loaded.image_width,
+                    loaded.image_height,
+                ),
+                image_sha256=image_hash,
+                boxes_count=counts[
+                    candidate.image_path
+                ],
+            )
+
+            previous = bindings.get(binding.key)
+
+            if previous is not None and previous != binding:
+                raise ValueError(
+                    "Inconsistent synthetic frame binding"
+                )
+
+            bindings[binding.key] = binding
+
+        # Empreinte artificielle identifiant cette fixture.
+        # Aucun rapport de conversion reel n'est revendique.
+        fixture_payload = {
+            "scope": "synthetic-test-only",
+            "mining_report_sha256": (
+                self.m2_run.mining_report_sha256
+            ),
+            "images": [
+                {
+                    "sequence": key[0],
+                    "filename": key[1],
+                    "sha256": binding.image_sha256,
+                }
+                for key, binding in sorted(
+                    bindings.items()
+                )
+            ],
+        }
+
+        conversion_hash = hashlib.sha256(
+            json.dumps(
+                fixture_payload,
+                sort_keys=True,
+            ).encode("utf-8")
+        ).hexdigest()
+
+        return BoundMiningRun(
+            mining_run=self.m2_run,
+            conversion_report_sha256=conversion_hash,
+            frame_bindings=bindings,
+        )
+
+    def get_test_binding(self, mining_run):
+        """Retourner uniquement la liaison de la fixture M2."""
+
+        if mining_run.prediction_source == "synthetic":
+            return None
+
+        if mining_run != self.m2_run:
+            raise ValueError(
+                "Unexpected mining run in test fixture"
+            )
+
+        return self.bound_run
+
     # =================================================
     # 2. Fonctions utilitaires
     # =================================================
@@ -96,6 +220,7 @@ class TestVerifiedDataset(unittest.TestCase):
             split=split,
             image_root=self.image_root,
             context_ratio=0.25,
+            bound_run=self.get_test_binding(mining_run),
         )
 
     def submit_category(self, session, category):
@@ -134,6 +259,7 @@ class TestVerifiedDataset(unittest.TestCase):
             session_id=session.session_id,
             database_path=self.database_path,
             image_root=self.image_root,
+            bound_run=self.get_test_binding(mining_run),
         )
 
     def run_export(
@@ -159,6 +285,7 @@ class TestVerifiedDataset(unittest.TestCase):
             database_path=self.database_path,
             output_dir=output_dir,
             image_root=self.image_root,
+            bound_run=self.get_test_binding(mining_run),
         )
 
     def read_manifest(self, split, output_dir=None):
@@ -600,6 +727,7 @@ class TestVerifiedDataset(unittest.TestCase):
             ],
             database_path=self.database_path,
             image_root=self.image_root,
+            bound_run=self.bound_run,
         )
 
         self.assertEqual(
@@ -878,23 +1006,20 @@ class TestVerifiedDataset(unittest.TestCase):
     def test_cross_split_image_hash_leakage(self):
         """Detecter une meme image dans TRAIN et VAL."""
 
-        train_session = self.create_persistent_session(
-            split=DatasetSplit.TRAIN
-        )
-
-        val_session = self.create_persistent_session(
-            split=DatasetSplit.VAL
-        )
+        # Identifier les candidats avant la creation
+        # des sessions persistantes.
+        train_candidate = self.m2_run.train_candidates[0]
+        val_candidate = self.m2_run.val_candidates[0]
 
         # Recuperer les chemins des deux images.
         train_path = (
             self.image_root
-            / train_session.current_candidate.candidate.image_path
+            / train_candidate.candidate.image_path
         )
 
         val_path = (
             self.image_root
-            / val_session.current_candidate.candidate.image_path
+            / val_candidate.candidate.image_path
         )
 
         original_val_content = val_path.read_bytes()
@@ -905,6 +1030,20 @@ class TestVerifiedDataset(unittest.TestCase):
             # avant les annotations humaines.
             val_path.write_bytes(
                 train_path.read_bytes()
+            )
+
+            # Construire la provenance APRES introduction
+            # du doublon, mais AVANT toute annotation.
+            # Le test doit atteindre le controle de fuite
+            # inter-partitions, pas echouer sur un hash modifie.
+            self.bound_run = self.build_test_bound_run()
+
+            train_session = self.create_persistent_session(
+                split=DatasetSplit.TRAIN
+            )
+
+            val_session = self.create_persistent_session(
+                split=DatasetSplit.VAL
             )
 
             self.submit_category(
@@ -947,6 +1086,9 @@ class TestVerifiedDataset(unittest.TestCase):
             val_path.write_bytes(
                 original_val_content
             )
+
+            # Restaurer egalement la provenance de la fixture.
+            self.bound_run = self.build_test_bound_run()
 
     def test_cross_split_sequence_leakage(self):
         """Detecter une sequence partagee entre partitions."""
