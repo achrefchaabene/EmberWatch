@@ -45,9 +45,15 @@ compte fictif n'est créé. Les noms de relecteurs sont déclaratifs, pas vérif
 
 Les poids ne sont pas installés dans ce checkout : l'inférence réelle est donc
 **à faire**, pas déclarée réussie. Un test avec faux détecteur vérifie seulement
-le transport et l'archivage. Les deux images d'évidence précédant le Fairview
-fourni ne sont pas toutes livrées ; ne pas présenter le replay importé comme
-un rejeu complet de la séquence source.
+le transport et l'archivage. Mise à jour du 17/12 : les deux images précédant
+l'alerte ont été reçues ; les trois `evidence_frames` sont disponibles dans la
+galerie du dashboard. Leurs dates sont 22:47:08, 22:48:08 et 22:49:09 UTC.
+Les scores reçus sont 0,3011 / 0,4341 / 0,3895 : la fenêtre 2/3 déclenche à la
+troisième image. Sur les 80 lignes du CSV reçu, le champ `alert` correspond au
+déclencheur glissant 2/3, pas à chaque nouvel épisode de la règle avec hysteresis.
+Cette vérification ne relance pas M2 et ne mesure pas F1 ou délai moyen.
+La fenêtre de trois preuves est complète ; toutes les images de la séquence
+source ne sont pas pour autant présentes.
 
 ## PV et limites
 

@@ -1,0 +1,89 @@
+{
+  "received_date": "2026-12-17",
+  "camera_id": "bh-n-mobo-c",
+  "sequence_id": "20220905-FairviewFire-bh-n-mobo-c",
+  "evidence_frames_complete": true,
+  "frames": [
+    {
+      "index": 0,
+      "filename": "1662418028_+00239.jpg",
+      "image_timestamp_utc": "2022-09-05T22:47:08Z",
+      "offset_s": 239,
+      "width": 3072,
+      "height": 2048,
+      "sha256": "5b89b39bacd80d433f74f72b3d44d8a8c844fc74136d0d8c154f6d4e815872bd",
+      "score_from_received_csv": 0.3010658621788025,
+      "box_from_received_csv": [
+        1506.9,
+        945.2,
+        1604.2,
+        1010.0
+      ],
+      "threshold_hit": false,
+      "rolling_trigger_from_received_csv": false,
+      "new_alert_replayed_from_scores": false,
+      "image_url": "/api/v1/review/examples/fairview/evidence/0/image"
+    },
+    {
+      "index": 1,
+      "filename": "1662418088_+00299.jpg",
+      "image_timestamp_utc": "2022-09-05T22:48:08Z",
+      "offset_s": 299,
+      "width": 3072,
+      "height": 2048,
+      "sha256": "6b2c9326cdbaca8c07f2061605471cdbebc618e8a46759be0e452e6eedf2c05e",
+      "score_from_received_csv": 0.4341479241847992,
+      "box_from_received_csv": [
+        1489.8,
+        933.0,
+        1595.9,
+        1008.6
+      ],
+      "threshold_hit": true,
+      "rolling_trigger_from_received_csv": false,
+      "new_alert_replayed_from_scores": false,
+      "image_url": "/api/v1/review/examples/fairview/evidence/1/image"
+    },
+    {
+      "index": 2,
+      "filename": "1662418149_+00360.jpg",
+      "image_timestamp_utc": "2022-09-05T22:49:09Z",
+      "offset_s": 360,
+      "width": 3072,
+      "height": 2048,
+      "sha256": "185c6a8605933f79259e89b41b82d949779dd491232fc61d499efe9c737d5c09",
+      "score_from_received_csv": 0.3894580900669098,
+      "box_from_received_csv": [
+        1466.0,
+        924.3,
+        1589.7,
+        1012.2
+      ],
+      "threshold_hit": true,
+      "rolling_trigger_from_received_csv": true,
+      "new_alert_replayed_from_scores": true,
+      "image_url": "/api/v1/review/examples/fairview/evidence/2/image"
+    }
+  ],
+  "source_alert_sha256": "3c646ea377607fb9a40fdd08023734336e8be4d1c03a85143756965e479dbcdc",
+  "source_scores_sha256": "fbea563a57ebddc32f4932b1386948374666c6051aba4bc5eaa948846b0b0744",
+  "source_alert_status_unchanged": "PENDING_CONFIRMATION",
+  "source_alert_bytes_unchanged": true,
+  "verification_scope": "Received file hashes/dimensions/names and replay of received CSV scores; not new image inference.",
+  "sender_provenance": "Mouhib states these two JPEGs are unretouched validation-sequence originals; independently checked here only against received bytes/metadata.",
+  "score_replay": {
+    "rows": 80,
+    "mismatches_with_received_rolling_trigger_column": [],
+    "k": 2,
+    "n": 3,
+    "threshold": 0.38,
+    "csv_alert_semantics": "rolling k-of-n trigger, not new-alert episode event",
+    "first_alert_agrees_with_retained_hysteresis_rule": true
+  },
+  "actual_detector_inference_performed": false,
+  "aggregate_m2_m3_evaluation": false,
+  "full_source_sequence_images_available": false,
+  "m5_mode": "bearing_only",
+  "field_validated": false,
+  "landmark_annotations_status": "pending_independent_review; AI-assisted corroboration unchanged"
+}
