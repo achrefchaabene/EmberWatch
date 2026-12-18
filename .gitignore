@@ -53,3 +53,12 @@ weights/
 
 # Local human-review database and uploaded evidence are not source deliverables.
 artifacts/runtime/
+
+# Role C external Tunisia case evidence
+/artifacts/tunisia_case_2023/UNOSAT_3647_20230727.pdf
+/artifacts/tunisia_case_2023/case_evidence.json
+/artifacts/tunisia_case_2023/replay_context.png
+/artifacts/tunisia_case_2023/sentinel2/before_after.png
+/artifacts/tunisia_case_2023/sentinel2/catalog.json
+/artifacts/tunisia_case_2023/sentinel2/evidence.json
+/artifacts/tunisia_case_2023/tunisia_forecast_latest.json
