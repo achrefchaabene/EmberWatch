@@ -1,0 +1,153 @@
+sequence,camera,mono,fa,detected,n_pre,n_post,max_pre,max_post,frames_pre_ge_thr,alarm_frames_pre,first_fa_offset_min,ttd_min,frames_post_ge_thr,hour,period,season,fa_category,miss_category,late,visual_cause_fa,visual_cause_miss
+20240130.091751-FIRE-wilson-e-mobo-c,wilson-e,False,False,False,38,40,0.0,0.0,0,0,,,0,9,matin 7-9h,autre,,1 jamais vu (score max < 0.10),False,,"aucune fumée visible à cette résolution (hors champ, derrière le relief ou trop petite)"
+20240131.113006-FIRE-rm-s-mobo-c,rm-s,False,False,True,40,40,0.0,0.743495523929596,0,0,,11.0,7,11,jour 10-16h,autre,,,False,,
+20240201.061849-FIRE-ml-s-mobo-c,ml-s,False,False,True,40,40,0.0,0.5559365153312683,0,0,,10.0,3,6,nuit 0-6h,autre,,,False,,
+20240201.062350-FIRE-ml-w-mobo-c,ml-w,False,False,False,21,41,0.1649340540170669,0.105052001774311,0,0,,,0,6,nuit 0-6h,autre,,2 vu faiblement (0.10 <= score max < 0.38),False,,"aube ou crépuscule, faible lumière"
+20240201.064352-FIRE-mlo-n-mobo-c,mlo-n,False,False,False,39,41,0.0613617226481437,0.0,0,0,,,0,6,nuit 0-6h,autre,,1 jamais vu (score max < 0.10),False,,"aube ou crépuscule, faible lumière"
+20240512.193835-FIRE-hp-n-mobo-c,hp-n,False,False,False,40,41,0.0,0.0,0,0,,,0,19,soir 17-19h,autre,,1 jamais vu (score max < 0.10),False,,"aube ou crépuscule, faible lumière"
+20240514.123936-FIRE-hp-n-mobo-c,hp-n,False,False,True,40,41,0.0,0.7485413551330566,0,0,,17.0,20,12,jour 10-16h,autre,,,True,,
+20240515.100834-prescribedFIRE-hp-e-mobo-c,hp-e,False,False,True,39,39,0.0,0.9022733569145204,0,0,,3.0,38,10,jour 10-16h,autre,,,False,,
+20240608_AquaductFire_sdsc-e-mobo-c,sdsc-e,False,False,False,39,41,0.0,0.0,0,0,,,0,13,jour 10-16h,été,,1 jamais vu (score max < 0.10),False,,"aucune fumée visible à cette résolution (hors champ, derrière le relief ou trop petite)"
+20240616_BuckmanFire_pi-s-mobo-c,pi-s,False,False,False,40,41,0.2301902621984481,0.3321794271469116,0,0,,,0,12,jour 10-16h,été,,2 vu faiblement (0.10 <= score max < 0.38),False,,fumée lointaine et fine dans la brume
+20240622_Border58Fire_om-w-mobo-c,om-w,False,False,True,40,41,0.0,0.6881299018859863,0,0,,6.0,31,15,jour 10-16h,été,,,False,,
+20240625_DelMarFire_tdlln-n-mobo-c,tdlln-n,False,False,True,39,41,0.0,0.664492130279541,0,0,,11.0,30,14,jour 10-16h,été,,,False,,
+20240625_OtayFire_om-s-mobo-c,om-s,False,False,False,40,41,0.0,0.1569970846176147,0,0,,,0,20,nuit 20-23h,été,,2 vu faiblement (0.10 <= score max < 0.38),False,,nuit : seules les flammes ou les lumières sont visibles
+20240701_Kitchenfire_lp-e-mobo-c,lp-e,False,True,True,40,41,0.6039929389953613,0.6840484738349915,36,37,-37.0,0.0,41,10,jour 10-16h,été,C leurre long (>=10 min en alerte) dans une seule sequence,,False,reflet d'un lac,
+20240701_Kitchenfire_mlo-s-mobo-c,mlo-s,False,False,True,40,40,0.0,0.7129757404327393,0,0,,13.0,21,10,jour 10-16h,été,,,False,,
+20240701_Kitchenfire_pi-e-mobo-c,pi-e,False,False,True,40,40,0.0685289055109024,0.7876538038253784,0,0,,3.0,36,10,jour 10-16h,été,,,False,,
+20240701_Kitchenfire_ws-w-mobo-c,ws-w,False,False,True,40,41,0.0,0.7851900458335876,0,0,,30.0,12,10,jour 10-16h,été,,,True,,
+20240701_McCainfire_ws-e-mobo-c,ws-e,False,False,True,39,41,0.0,0.852287232875824,0,0,,5.0,37,15,jour 10-16h,été,,,False,,
+20240706_StewartFire_rm-e-mobo-c,rm-e,False,False,True,40,41,0.0,0.6358038783073425,0,0,,28.0,14,15,jour 10-16h,été,,,True,,
+20240708_VistaFire_wilson-e-mobo-c,wilson-e,False,False,False,40,40,0.0,0.0,0,0,,,0,9,matin 7-9h,été,,1 jamais vu (score max < 0.10),False,,"aucune fumée visible à cette résolution (hors champ, derrière le relief ou trop petite)"
+20240718_EggStructureFire_bm-s-mobo-c,bm-s,False,False,True,40,40,0.1852138191461563,0.4561244249343872,0,0,,34.0,6,17,soir 17-19h,été,,,True,,
+20240719_ForkFire_wilson-e-mobo-c,wilson-e,False,False,True,39,41,0.0,0.8466569781303406,0,0,,10.0,29,15,jour 10-16h,été,,,False,,
+20240721_EagleFire_stgo-n-mobo-c,stgo-n,False,False,False,40,40,0.0,0.0,0,0,,,0,0,nuit 0-6h,été,,1 jamais vu (score max < 0.10),False,,nuit : seules les flammes ou les lumières sont visibles
+20240724_GroveFire_hp-e-mobo-c,hp-e,False,True,True,40,40,0.7119580507278442,0.8256181478500366,3,2,-1.5,4.5,26,12,jour 10-16h,été,A juste avant ignition (<=5 min): fumee probable avant l heure declaree,,False,rideau de pluie sous un orage,
+20240724_GroveFire_tp-w-mobo-c,tp-w,False,False,True,40,40,0.2314440459012985,0.6111527681350708,0,0,,20.4,10,13,jour 10-16h,été,,,True,,
+20240727_Fire_bh-s-mobo-c,bh-s,False,False,False,40,41,0.0,0.0,0,0,,,0,22,nuit 20-23h,été,,1 jamais vu (score max < 0.10),False,,nuit : seules les flammes ou les lumières sont visibles
+20240728_Border65Fire_lp-s-mobo-c,lp-s,False,False,True,40,41,0.1640465408563614,0.6351314783096313,0,0,,15.0,19,12,jour 10-16h,été,,,False,,
+20240728_Border65Fire_om-e-mobo-c,om-e,False,False,True,40,41,0.1258778870105743,0.647728681564331,0,0,,28.0,10,12,jour 10-16h,été,,,True,,
+20240728_Border65Fire_pi-s-mobo-c,pi-s,False,False,True,40,41,0.3870578706264496,0.643531084060669,1,0,,16.0,12,12,jour 10-16h,été,,,True,,
+20240729_NixonFire_hp-n-mobo-c,hp-n,False,False,True,39,41,0.0,0.8364681005477905,0,0,,11.0,31,12,jour 10-16h,été,,,False,,
+20240802_WarnersFire_sojr-s-mobo-c,sojr-s,False,False,False,40,41,0.0,0.0,0,0,,,0,13,jour 10-16h,été,,1 jamais vu (score max < 0.10),False,,"aucune fumée visible à cette résolution (hors champ, derrière le relief ou trop petite)"
+20240803_RangeFire_rm-w-mobo-c,rm-w,False,False,False,40,41,0.0,0.1783481389284134,0,0,,,0,11,jour 10-16h,été,,2 vu faiblement (0.10 <= score max < 0.38),False,,fumée lointaine et fine dans la brume
+20240806_Border68FireMayBeHardToFind_om-w-mobo-c,om-w,False,False,False,40,41,0.0818429812788963,0.0,0,0,,,0,1,nuit 0-6h,été,,1 jamais vu (score max < 0.10),False,,nuit : seules les flammes ou les lumières sont visibles
+20240806_Border68FireMayBeHardToFind_om-w-mobo-m,om-w,True,False,False,40,40,0.0,0.0,0,0,,,0,1,nuit 0-6h,été,,1 jamais vu (score max < 0.10),False,,nuit : seules les flammes ou les lumières sont visibles
+20240812_AnitaFire_sm-n-mobo-c,sm-n,False,False,True,40,41,0.0,0.8762924075126648,0,0,,9.0,33,13,jour 10-16h,été,,,False,,
+20240813_PapaFire_rm-w-mobo-c,rm-w,False,False,True,40,41,0.0,0.5324494242668152,0,0,,12.0,27,11,jour 10-16h,été,,,False,,
+20240823_ProctorFire_sm-s-mobo-c,sm-s,False,False,True,40,41,0.0,0.8644118905067444,0,0,,9.0,31,17,soir 17-19h,été,,,False,,
+20240825_TenajaFire_buff-n-mobo-c,buff-n,False,False,True,39,41,0.0,0.8339605331420898,0,0,,15.0,27,11,jour 10-16h,été,,,False,,
+20240828_KeysFire_bh-w-mobo-c,bh-w,False,False,True,40,41,0.0,0.711670994758606,0,0,,7.0,22,13,jour 10-16h,été,,,False,,
+20240902_GabrielFire_wilson-e-mobo-c,wilson-e,False,False,False,40,40,0.0,0.4534022510051727,0,0,,,1,15,jour 10-16h,été,,3 vu mais pas persistant (>= 0.38 sans 2/3),False,,fumée lointaine et fine dans la brume
+20240903_NavajoFire_cp-n-mobo-c,cp-n,False,False,True,40,40,0.080744668841362,0.7086939811706543,0,0,,33.0,10,17,soir 17-19h,été,,,True,,
+20240905_ValleyFire_cp-s-mobo-c,cp-s,False,False,True,40,41,0.0698111206293106,0.7554483413696289,0,0,,16.0,24,11,jour 10-16h,été,,,True,,
+20240907_ChurchFire_ws-w-mobo-c,ws-w,False,True,True,39,41,0.6833661794662476,0.6958892941474915,11,11,-26.0,11.0,25,11,jour 10-16h,été,C leurre long (>=10 min en alerte) dans une seule sequence,,False,vraie fumée avant l'heure déclarée,
+20240907_FIRE_ws-s-mobo-c,ws-s,False,False,True,40,40,0.0,0.7677194476127625,0,0,,9.0,26,10,jour 10-16h,été,,,False,,
+20240908_BridgeFire_wilson-e-mobo-c,wilson-e,False,False,True,40,40,0.1657466888427734,0.4758946895599365,0,0,,8.0,2,14,jour 10-16h,été,,,False,,
+20240908_RiceFire_rm-e-mobo-c,rm-e,False,False,True,40,41,0.2176414430141449,0.6609980463981628,0,0,,16.0,12,19,soir 17-19h,été,,,True,,
+20240909_BridgeFire_marconi-n-mobo-c,marconi-n,False,False,True,40,41,0.0,0.7381504774093628,0,0,,15.0,17,13,jour 10-16h,été,,,False,,
+20240909_BridgeFire_starr-n-mobo-c,starr-n,False,False,True,40,40,0.0,0.8522936105728149,0,0,,20.0,20,13,jour 10-16h,été,,,True,,
+20240909_BridgeFire_stgo-e-mobo-c,stgo-e,False,False,True,40,40,0.0,0.8667226433753967,0,0,,17.0,22,13,jour 10-16h,été,,,True,,
+20240924_OtayLakesFire_om-w-mobo-c,om-w,False,False,False,40,40,0.0,0.1984754502773285,0,0,,,0,15,jour 10-16h,été,,2 vu faiblement (0.10 <= score max < 0.38),False,,fumée lointaine et fine dans la brume
+20240927_86Fire_tp-e-mobo-c,tp-e,False,False,False,39,40,0.0,0.3277673721313476,0,0,,,0,17,soir 17-19h,été,,2 vu faiblement (0.10 <= score max < 0.38),False,,fumée visible mais atypique : panache sombre ou contre-jour
+20241006_SaddlebackFire_stgo-w-mobo-c,stgo-w,False,False,True,40,40,0.0882316902279853,0.6211567521095276,0,0,,12.0,10,12,jour 10-16h,autre,,,False,,
+20241007_Posta3Fire_pi-e-mobo-c,pi-e,False,False,True,40,41,0.0,0.8121019005775452,0,0,,10.0,32,14,jour 10-16h,autre,,,False,,
+20241007_Posta3Fire_ws-n-mobo-c,ws-n,False,False,True,40,41,0.0,0.8474957942962646,0,0,,10.0,31,14,jour 10-16h,autre,,,False,,
+20241007_Posta3Fire_ws-w-mobo-c,ws-w,False,False,True,40,41,0.0,0.929102659225464,0,0,,13.0,28,14,jour 10-16h,autre,,,False,,
+20241009_BahrmanFire_hp-n-mobo-c,hp-n,False,False,True,40,40,0.0669134184718132,0.6898324489593506,0,0,,9.9,32,13,jour 10-16h,autre,,,False,,
+20241021_PalomarRidge_hp-s-mobo-c,hp-s,False,False,False,40,40,0.0,0.0637425631284713,0,0,,,0,6,nuit 0-6h,autre,,1 jamais vu (score max < 0.10),False,,"aube ou crépuscule, faible lumière"
+20241031_MontezumaFire_sm-w-mobo-c,sm-w,False,True,True,40,40,0.7895504236221313,0.8542215824127197,19,20,-39.0,6.0,35,13,jour 10-16h,autre,C leurre long (>=10 min en alerte) dans une seule sequence,,False,vraie fumée avant l'heure déclarée,
+20241031_QuarryFire_sm-w-mobo-c,sm-w,False,False,True,40,41,0.0,0.6195858120918274,0,0,,16.0,12,12,jour 10-16h,autre,,,True,,
+20241108_GardenFire_rm-s-mobo-c,rm-s,False,False,True,40,41,0.0,0.7084662914276123,0,0,,23.0,19,12,jour 10-16h,autre,,,True,,
+20241108_Pasqual4Fire_wc-n-mobo-c,wc-n,False,False,True,41,40,0.0589048378169536,0.838648796081543,0,0,,3.0,24,12,jour 10-16h,autre,,,False,,
+20241108_ResortFire_bm-n-mobo-c,bm-n,False,False,True,40,41,0.0,0.555377185344696,0,0,,15.0,2,15,jour 10-16h,autre,,,False,,
+20241108_ResortFire_hp-e-mobo-c,hp-e,False,False,True,13,30,0.0,0.7262929677963257,0,0,,18.8,10,15,jour 10-16h,autre,,,True,,
+20241108_ResortFire_mg-n-mobo-c,mg-n,False,False,True,40,41,0.0,0.5518572330474854,0,0,,17.0,8,15,jour 10-16h,autre,,,True,,
+20241108_ResortFire_rm-s-mobo-c,rm-s,False,False,True,40,41,0.0,0.7084662914276123,0,0,,23.0,19,12,jour 10-16h,autre,,,True,,
+20241113_Fire_dwpgm-s-mobo-c,dwpgm-s,False,False,True,40,41,0.0,0.7174649834632874,0,0,,6.0,35,9,matin 7-9h,autre,,,False,,
+20241113_Fire_dwpgm-w-mobo-c,dwpgm-w,False,False,True,40,40,0.0,0.8589830994606018,0,0,,6.0,33,9,matin 7-9h,autre,,,False,,
+20241202_mulch_fire_rm-e-mobo-c,rm-e,False,False,True,39,41,0.0,0.4389735460281372,0,0,,40.0,4,6,nuit 0-6h,autre,,,True,,
+20241209_FranklinFire_69bravo-w-mobo-c,69bravo-w,False,False,True,40,38,0.0,0.7882311344146729,0,0,,13.0,26,22,nuit 20-23h,autre,,,False,,
+20241216_PrescribedFireNearWitchCreek_bm-s-mobo-c,bm-s,False,False,True,80,78,0.1440456956624984,0.5567544102668762,0,0,,18.3,6,9,matin 7-9h,autre,,,True,,
+20250101_Border1Fire_om-e-mobo-c,om-e,False,False,True,39,41,0.0,0.6338922381401062,0,0,,11.0,6,18,soir 17-19h,autre,,,False,,
+20250101_Fire_69bravo-e-mobo-c,69bravo-e,False,False,False,40,40,0.0721663311123848,0.0,0,0,,,0,0,nuit 0-6h,autre,,1 jamais vu (score max < 0.10),False,,nuit : seules les flammes ou les lumières sont visibles
+20250101_Fire_dwpgm-s-mobo-c,dwpgm-s,False,False,False,39,41,0.1376590132713318,0.3102670609951019,0,0,,,0,0,nuit 0-6h,autre,,2 vu faiblement (0.10 <= score max < 0.38),False,,nuit : seules les flammes ou les lumières sont visibles
+20250107_EatonFire_wilson-s-mobo-c,wilson-s,False,False,True,40,40,0.1283705979585647,0.4867775440216064,0,0,,21.0,5,18,soir 17-19h,autre,,,True,,
+20250107_PalisadesFire_69bravo-e-mobo-c,69bravo-e,False,False,True,40,40,0.1811449974775314,0.8162330389022827,0,0,,8.0,29,10,jour 10-16h,autre,,,False,,
+20250107_PalisadesFire_dwpgm-s-mobo-c,dwpgm-s,False,False,True,40,41,0.0533861741423606,0.809773862361908,0,0,,4.0,38,10,jour 10-16h,autre,,,False,,
+20250120_TedWilliamsFire_wc-w-mobo-m,wc-w,True,False,True,39,41,0.0,0.6777459979057312,0,0,,19.0,19,13,jour 10-16h,autre,,,True,,
+20250121_LiliacFire_rm-s-mobo-c,rm-s,False,False,False,40,41,0.0,0.6170408725738525,0,0,,,2,0,nuit 0-6h,autre,,3 vu mais pas persistant (>= 0.38 sans 2/3),False,,nuit : seules les flammes ou les lumières sont visibles
+20250121_PalaFire_rm-s-mobo-c,rm-s,False,False,False,40,41,0.0,0.0,0,0,,,0,0,nuit 0-6h,autre,,1 jamais vu (score max < 0.10),False,,nuit : seules les flammes ou les lumières sont visibles
+20250122_BernardoFire_ch-s-mobo-c,ch-s,False,False,True,40,41,0.0,0.7132096886634827,0,0,,36.0,8,8,matin 7-9h,autre,,,True,,
+20250123_Border2Fire_om-w-mobo-c,om-w,False,False,True,40,40,0.0,0.8541050553321838,0,0,,24.0,12,13,jour 10-16h,autre,,,True,,
+20250123_Border2Fire_om-w-mobo-m,om-w,True,False,False,39,41,0.0,0.0,0,0,,,0,0,nuit 0-6h,autre,,1 jamais vu (score max < 0.10),False,,nuit : seules les flammes ou les lumières sont visibles
+20250123_GilmanFire_tdlln-s-mobo-c,tdlln-s,False,False,True,40,40,0.0,0.6809080243110657,0,0,,2.0,35,14,jour 10-16h,autre,,,False,,
+20250226_PennyFire_ml-w-mobo-c,ml-w,False,False,True,40,41,0.0,0.7813246846199036,0,0,,11.0,25,13,jour 10-16h,autre,,,False,,
+20250429_TrailFire_rm-w-mobo-c,rm-w,False,False,False,40,41,0.0,0.0,0,0,,,0,12,jour 10-16h,autre,,1 jamais vu (score max < 0.10),False,,"aucune fumée visible à cette résolution (hors champ, derrière le relief ou trop petite)"
+20250501_FelipeFire_ml-n-mobo-c,ml-n,False,False,False,40,41,0.1610082238912582,0.327486902475357,0,0,,,0,13,jour 10-16h,autre,,2 vu faiblement (0.10 <= score max < 0.38),False,,fumée lointaine et fine dans la brume
+20250514_PrescribedFire_hp-e-mobo-c,hp-e,False,False,True,40,40,0.0,0.879166841506958,0,0,,6.9,36,10,jour 10-16h,autre,,,False,,
+20250516_AcademyFire_wc-n-mobo-c,wc-n,False,False,True,41,40,0.0,0.6864557266235352,0,0,,5.0,28,14,jour 10-16h,autre,,,False,,
+20250520_CrossingFire_hp-n-mobo-c,hp-n,False,False,True,40,40,0.1614338159561157,0.8578759431838989,0,0,,15.0,27,13,jour 10-16h,autre,,,False,,
+20250530_HendersonFire_bh-w-mobo-c,bh-w,False,False,False,40,41,0.0,0.3333118259906769,0,0,,,0,17,soir 17-19h,autre,,2 vu faiblement (0.10 <= score max < 0.38),False,,fumée visible mais atypique : panache sombre ou contre-jour
+20250610_CahuillaFire_hp-n-mobo-c,hp-n,False,False,True,40,40,0.0,0.8049036264419556,0,0,,13.0,29,12,jour 10-16h,été,,,False,,
+20250612_HighwayFire_hp-e-mobo-c,hp-e,False,False,True,40,40,0.0,0.4623828530311584,0,0,,22.0,8,8,matin 7-9h,été,,,True,,
+20250616_MissionFire_rm-s-mobo-c,rm-s,False,False,True,40,41,0.0,0.7493528127670288,0,0,,9.0,30,14,jour 10-16h,été,,,False,,
+20250617_MonteFire_cp-w-mobo-c,cp-w,False,True,True,40,40,0.5123060941696167,0.5355778336524963,35,36,-38.1,0.9,24,14,jour 10-16h,été,B leurre persistant de camera (>=2 sequences en FA),,False,boîtier de la caméra dans le champ,
+20250709_SteeleFire_lp-w-mobo-c,lp-w,False,False,True,40,40,0.0,0.6524958610534668,0,0,,7.0,20,14,jour 10-16h,été,,,False,,
+20250709_SteeleFire_om-n-mobo-c,om-n,False,False,True,40,40,0.0,0.7645331621170044,0,0,,8.0,33,14,jour 10-16h,été,,,False,,
+20250709_SteeleFire_sm-n-mobo-c,sm-n,False,False,True,40,41,0.0,0.8829634189605713,0,0,,20.0,22,13,jour 10-16h,été,,,True,,
+20250710_SpringsFire_lp-n-mobo-c,lp-n,False,False,True,39,41,0.0,0.8321778178215027,0,0,,2.0,37,18,soir 17-19h,été,,,False,,
+20250716_DaleBradfordFire_hp-n-mobo-c,hp-n,False,False,True,40,40,0.0,0.7472600340843201,0,0,,6.9,35,12,jour 10-16h,été,,,False,,
+20250724_PostaFire_mlo-s-mobo-c,mlo-s,False,False,False,40,41,0.0,0.4082203507423401,0,0,,,1,11,jour 10-16h,été,,3 vu mais pas persistant (>= 0.38 sans 2/3),False,,fumée lointaine et fine dans la brume
+20250724_PostaFire_ws-w-mobo-c,ws-w,False,False,True,40,40,0.0,0.64804607629776,0,0,,9.0,20,11,jour 10-16h,été,,,False,,
+20250801_BernardoFire_bl-n-mobo-c,bl-n,False,False,True,41,40,0.1071765720844268,0.811905562877655,0,0,,3.0,38,14,jour 10-16h,été,,,False,,
+20250804_CoolFire_bi-w-mobo-c,bi-w,False,False,True,0,41,0.0,0.6434135437011719,0,0,,34.0,8,11,jour 10-16h,été,,,True,,
+20250823_Clubfire_starr-n-mobo-c,starr-n,False,False,True,81,81,0.331206351518631,0.788306713104248,0,0,,4.0,51,8,matin 7-9h,été,,,False,,
+20250823_Clubfire_starr-n-mobo-m,starr-n,True,False,True,79,81,0.1019879356026649,0.6013919115066528,0,0,,24.0,17,8,matin 7-9h,été,,,True,,
+20250823_Clubfire_stgo-s-mobo-c,stgo-s,False,True,True,33,35,0.761413037776947,0.5501530766487122,13,13,-26.0,32.0,6,9,matin 7-9h,été,B leurre persistant de camera (>=2 sequences en FA),,True,rideau de pluie sous un orage,
+20250823_Clubfire_stgo-s-mobo-m,stgo-s,True,True,False,33,36,0.7086223363876343,0.213616743683815,14,14,-27.0,,0,9,matin 7-9h,été,B leurre persistant de camera (>=2 sequences en FA),2 vu faiblement (0.10 <= score max < 0.38),False,rideau de pluie sous un orage,caméra mono : ciel surexposé ou orage
+20250823_VailFire_hp-w-mobo-c,hp-w,False,False,False,40,40,0.0,0.0,0,0,,,0,9,matin 7-9h,été,,1 jamais vu (score max < 0.10),False,,"aucune fumée visible à cette résolution (hors champ, derrière le relief ou trop petite)"
+20250905_LodgeFire_sm-n-mobo-c,sm-n,False,False,True,40,40,0.0,0.8511238098144531,0,0,,6.0,23,13,jour 10-16h,été,,,False,,
+20250908_CochesFire_sm-n-mobo-c,sm-n,False,False,True,40,41,0.2055349946022033,0.6226186752319336,0,0,,6.0,19,14,jour 10-16h,été,,,False,,
+20250914_HenshawFire_mg-n-mobo-c,mg-n,False,False,True,40,41,0.0,0.4465634226799011,0,0,,32.0,3,15,jour 10-16h,été,,,True,,
+20251009_RanchoFire_bm-s-mobo-c,bm-s,False,False,True,40,40,0.116648256778717,0.7902952432632446,0,0,,16.0,25,13,jour 10-16h,autre,,,True,,
+20251019_RanchFire_wc-w-mobo-m,wc-w,True,False,True,39,41,0.0,0.5794218182563782,0,0,,23.0,2,16,jour 10-16h,autre,,,True,,
+20251102_ScissorsFire_mp-n-mobo-c,mp-n,False,False,True,40,40,0.0,0.7641730904579163,0,0,,5.0,37,14,jour 10-16h,autre,,,False,,
+20251102_ScissorsFire_mp-n-mobo-m,mp-n,True,False,True,40,40,0.0,0.7122612595558167,0,0,,7.0,28,14,jour 10-16h,autre,,,False,,
+20251102_ScissorsFire_tp-s-mobo-c,tp-s,False,False,True,40,37,0.0,0.61762535572052,0,0,,12.9,13,14,jour 10-16h,autre,,,False,,
+20251102_ScissorsFire_tp-s-mobo-m,tp-s,True,False,False,40,33,0.3904586136341095,0.2778242528438568,1,0,,,0,14,jour 10-16h,autre,,2 vu faiblement (0.10 <= score max < 0.38),False,,caméra mono : ciel surexposé ou orage
+20251102_ScissorsFire_vo-e-mobo-c,vo-e,False,False,True,39,40,0.0,0.8299719095230103,0,0,,6.0,35,14,jour 10-16h,autre,,,False,,
+20251102_ScissorsFire_vo-e-mobo-m,vo-e,True,False,True,40,40,0.0639154911041259,0.8071503043174744,0,0,,6.0,30,14,jour 10-16h,autre,,,False,,
+20260128_Fire_wilson-s-mobo-c,wilson-s,False,False,False,40,40,0.0,0.5445016026496887,0,0,,,1,14,jour 10-16h,autre,,3 vu mais pas persistant (>= 0.38 sans 2/3),False,,fumée visible mais atypique : panache sombre ou contre-jour
+20260319_CrosleyFire_hp-w-mobo-c,hp-w,False,False,False,40,40,0.0,0.0,0,0,,,0,11,jour 10-16h,autre,,1 jamais vu (score max < 0.10),False,,"aucune fumée visible à cette résolution (hors champ, derrière le relief ou trop petite)"
+20260319_CrosleyFire_mpo-w-mobo-c,mpo-w,False,False,False,40,40,0.0,0.0748067647218704,0,0,,,0,11,jour 10-16h,autre,,1 jamais vu (score max < 0.10),False,,fumée lointaine et fine dans la brume
+20260408_RainbowFir_rm-e-mobo-c,rm-e,False,False,True,39,41,0.0,0.6736863255500793,0,0,,14.0,12,11,jour 10-16h,autre,,,False,,
+20260428_LiveOakFire_rm-s-mobo-c,rm-s,False,False,True,39,41,0.0,0.6933693885803223,0,0,,4.0,21,16,jour 10-16h,autre,,,False,,
+20260502_MissionFire_rm-e-mobo-c,rm-e,False,False,True,40,41,0.1510155647993087,0.7420416474342346,0,0,,2.0,34,11,jour 10-16h,autre,,,False,,
+20260502_MissionFire_rm-s-mobo-c,rm-s,False,False,True,40,40,0.158865287899971,0.668358325958252,0,0,,6.0,28,11,jour 10-16h,autre,,,False,,
+20260519_TusilFire_mlo-s-mobo-c,mlo-s,False,True,True,40,41,0.4067338109016418,0.801872193813324,2,1,-38.0,9.0,32,12,jour 10-16h,autre,D episode court isole,,False,vraie fumée avant l'heure déclarée,
+20260618_MissionFire_rm-s-mobo-c,rm-s,False,False,True,40,40,0.0,0.8836907744407654,0,0,,18.0,16,13,jour 10-16h,été,,,True,,
+20260622_BernardoFire_wc-w-mobo-c,wc-w,False,False,True,40,40,0.0,0.5737559199333191,0,0,,12.0,6,15,jour 10-16h,été,,,False,,
+20260629_JunctionFire_bm-e-mobo-c,bm-e,False,True,True,40,41,0.4047944247722626,0.8024798035621643,3,2,-18.0,14.0,19,17,soir 17-19h,été,D episode court isole,,False,objectif sale (tache floue),
+20260629_JunctionFire_hp-e-mobo-c,hp-e,False,False,True,40,37,0.0,0.4166248440742492,0,0,,34.0,3,17,soir 17-19h,été,,,True,,
+20260629_JunctionFire_hp-s-mobo-c,hp-s,False,False,True,40,37,0.2048330903053283,0.4945121705532074,0,0,,18.0,6,17,soir 17-19h,été,,,True,,
+20260629_JunctionFire_mg-e-mobo-c,mg-e,False,False,True,40,40,0.0,0.7478246688842773,0,0,,7.3,18,17,soir 17-19h,été,,,False,,
+20260629_JunctionFire_vo-n-mobo-c,vo-n,False,False,False,40,41,0.0,0.0,0,0,,,0,17,soir 17-19h,été,,1 jamais vu (score max < 0.10),False,,"aucune fumée visible à cette résolution (hors champ, derrière le relief ou trop petite)"
+20260629_JunctionFire_vo-w-mobo-c,vo-w,False,False,True,40,40,0.0798809975385665,0.7701099514961243,0,0,,18.0,22,17,soir 17-19h,été,,,True,,
+20260715_ThornFire_ws-n-mobo-c,ws-n,False,False,True,40,41,0.0825869813561439,0.7853972911834717,0,0,,10.0,29,15,jour 10-16h,été,,,False,,
+20260722_CreelmanFire_bm-s-mobo-c,bm-s,False,False,True,40,41,0.0,0.7705061435699463,0,0,,6.0,36,14,jour 10-16h,été,,,False,,
+20260722_CreelmanFire_cp-w-mobo-c,cp-w,False,True,True,40,40,0.4682048857212066,0.70713210105896,15,15,-28.0,0.0,29,14,jour 10-16h,été,B leurre persistant de camera (>=2 sequences en FA),,False,boîtier de la caméra dans le champ,
+20260722_CreelmanFire_mg-s-mobo-c,mg-s,False,False,True,40,41,0.0,0.7013861536979675,0,0,,7.0,34,14,jour 10-16h,été,,,False,,
+20260722_RainbowFire_bh-w-mobo-c,bh-w,False,False,False,39,41,0.0,0.0,0,0,,,0,9,matin 7-9h,été,,1 jamais vu (score max < 0.10),False,,"aucune fumée visible à cette résolution (hors champ, derrière le relief ou trop petite)"
+20260722_RainbowFire_rm-e-mobo-c,rm-e,False,False,True,40,40,0.0,0.5799059271812439,0,0,,6.0,22,9,matin 7-9h,été,,,False,,
+20260807_BeaverFire_lp-w-mobo-c,lp-w,False,False,True,40,40,0.1586984246969223,0.8440686464309692,0,0,,6.0,36,14,jour 10-16h,été,,,False,,
+20260816_SorrentoFire_sdsc-e-mobo-c,sdsc-e,False,False,False,40,40,0.0,0.0756292790174484,0,0,,,0,13,jour 10-16h,été,,1 jamais vu (score max < 0.10),False,,"aucune fumée visible à cette résolution (hors champ, derrière le relief ou trop petite)"
+20260817_Church2Fire_mlo-s-mobo-c,mlo-s,False,False,True,40,41,0.0,0.7149472832679749,0,0,,10.0,27,13,jour 10-16h,été,,,False,,
+20260820_ChiaFire_hp-n-mobo-c,hp-n,False,False,True,40,40,0.0834506228566169,0.7646899819374084,0,0,,15.9,26,12,jour 10-16h,été,,,True,,
+20260906_BrengleFire_rm-s-mobo-c,rm-s,False,False,True,40,41,0.0,0.6225932240486145,0,0,,5.0,11,7,matin 7-9h,été,,,False,,
+20260909_GettyFire_wilson-w-mobo-c,wilson-w,False,False,False,40,41,0.0,0.2604688107967376,0,0,,,0,16,jour 10-16h,été,,2 vu faiblement (0.10 <= score max < 0.38),False,,fumée visible mais atypique : panache sombre ou contre-jour
+20261015_HendersonFire_buff-s-mobo-c,buff-s,False,False,True,40,41,0.0,0.8900315761566162,0,0,,4.0,35,13,jour 10-16h,autre,,,False,,
+20261016_NorteFire_sjh-w-mobo-c,sjh-w,False,False,True,40,41,0.0,0.8786736130714417,0,0,,5.0,34,11,jour 10-16h,autre,,,False,,
+20261109_FIRE_bm-e-mobo-c,bm-e,False,False,True,40,41,0.0,0.5317755341529846,0,0,,18.0,6,9,matin 7-9h,autre,,,True,,
+20261109_FIRE_marion-n-mobo-c,marion-n,False,False,False,40,41,0.0,0.0,0,0,,,0,9,matin 7-9h,autre,,1 jamais vu (score max < 0.10),False,,"aucune fumée visible à cette résolution (hors champ, derrière le relief ou trop petite)"
+20261109_FIRE_mg-e-mobo-c,mg-e,False,False,True,40,41,0.0,0.5754434466362,0,0,,6.0,11,9,matin 7-9h,autre,,,False,,
