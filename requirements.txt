@@ -10,6 +10,18 @@ uvicorn
 cdsapi
 xarray
 netCDF4
+rasterio
+
+requests
+scipy
+jsonschema
+
+# FIgLib data ingestion - Role B
+pandas
+Pillow
+requests
+beautifulsoup4
+tqdm
 # M2 smoke detection (Mouhib)
 ultralytics
 sahi

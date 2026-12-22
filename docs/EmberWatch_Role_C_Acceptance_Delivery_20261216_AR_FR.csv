@@ -1,0 +1,97 @@
+﻿id,source,critere_ar_fr,etat_ar_fr,preuve_ar_fr,cloture_ar_fr
+C01,"§7 M1, §10; T10/T18","Datacubes, normalisation et splits versionnés
+مكعّبات البيانات والتطبيع والتقسيم",ÉTABLI / مثبت,"WFTS : loader, statistiques train, dates/événements et config conservés. S05/S06.
+حفظ loader وإحصائيات التدريب والتواريخ والإعدادات.","Conserver ces artefacts et leurs empreintes dans la version livrée.
+تثبيت نفس الملفات والبصمات في النسخة المسلّمة."
+C02,"§7 M6, §11; T19/T25/T32","AP/F1 et comparaison persistence/LR/U-Net
+المقارنة مع النماذج المرجعية",ÉTABLI / مثبت,"4 modèles test 2021 ; ConvLSTM AP 0,581827, F1 0,578250 > persistence/LR. Fold 0, seed 42. S04–S06.
+النتائج تخص تقسيمًا وبذرة واحدة.","Acceptable dans ce périmètre mesuré ; pas de moyenne multi-fold.
+لا تُعمّم النتيجة على تقسيمات أو مناطق أخرى."
+C03,§7 M6 : protocole des publications,"Comparabilité au protocole publié
+قابلية المقارنة مع الدراسة الأصلية",PARTIEL / جزئي,"Écarts code/publication inventoriés et proposition prête à examiner. Pas de reproduction stricte ni accord. S20.
+فروق البروتوكول موثقة؛ الموافقة ليست مفترضة.","Faire examiner les écarts par l’encadrant ; reproduction stricte si exigée.
+مراجعة الاختلافات؛ إعادة مطابقة البروتوكول إن طُلبت."
+C04,§11.1; T32/T38,"Ablations 1/2/3/5 jours et 4 pertes
+دراسة الأيام ودوال الخسارة",ÉTABLI / مثبت,"10 expériences validation terminées ; choix 5 jours BCE. Échecs Dice/Tversky conservés. S04/S06.
+الاختيار على validation مع حفظ النتائج السلبية.","Ne pas retoucher les choix à partir du test 2021.
+عدم إعادة الاختيار بناءً على نتائج الاختبار."
+C05,"§7 M6, §11; T39","Calibration, reliability et ECE
+المعايرة ومخطط الموثوقية",ÉTABLI / مثبت,"Platt sur événements calibration ; Brier/ECE bruts et calibrés, seuil sélection conservé. S04/S05.
+المعايرة مستقلة عن test.","Présenter aussi support et rareté ; ECE faible ne prouve pas la fiabilité de chaque cas.
+عرض أعداد العينات وحدود الحدث النادر."
+C06,"§7 M6, §11.1; T51","Permutation et saliency du modèle final
+تفسير سلوك الموديل النهائي",ÉTABLI / مثبت,"24/1682 scènes selection 2020 ; 3 répétitions, 3 crops ; checkpoint identique. S07.
+تحليل وصفي على عيّنة، دون سببية.","Conserver le périmètre échantillonné et les limites dans le rapport.
+عدم تقديم العيّنة كتقييم شامل أو نتيجة test."
+C07,§11.1; T64,"Erreurs par vent et taille de feu
+الأخطاء حسب الرياح وحجم الحريق",PARTIEL / جزئي,"Vent et activité : 24 scènes, 21 événements ; comptes/macro descriptifs revus. Aucune taille physique indépendante. S07/S23.
+الحجم الحقيقي يبقى غير مقاس.","Ajouter tailles d’événements indépendantes ou faire accepter explicitement le proxy.
+إضافة أحجام حرائق موثقة أو قبول حدود المؤشر البديل."
+C08,§7 M6; D2/D4,"Bundle portable et model card
+حزمة inference وبطاقة الموديل",ÉTABLI / مثبت,"Poids, prétraitement, seuil et carte fournis ; inférence CPU synthétique exécutée. S05/S15.
+لا يُختلق CRS لملف NPZ غير جغرافي.","Exiger CRS/transform amont avant placement d’une scène WFTS sur carte.
+يلزم المرجع الجغرافي الأصلي قبل العرض المكاني."
+C09,"§8, §10; T50","COG, CRS, affine, date et NoData
+الراستر ومرجعه وتاريخه وقناع البيانات",ÉTABLI / مثبت,"Replay Tunisie : 18×32, EPSG:4326, 0,25°, NoData −9999 ; manifest et hashes. S10/S13.
+التاريخ المستهدف 16-08-2025.","Vérifier le même alignement/masque dans le dashboard final.
+إعادة التحقق من التطابق في المنصّة المدمجة."
+C10,§8; T50,"Contrat forecast accepté et versionné
+قبول وتثبيت عقد تبادل التوقّع",À INTÉGRER / للدمج,"Version 0.1.0-proposal ; extension country_grid et fire_event_id=null proposées. S10.
+الاقتراح لا يساوي عقد v1 متفقًا عليه.","Ghofrane : revue IDs/URLs/CRS ; validation de changement selon §8/17.
+توثيق موافقة الفريق والمشرف عند تغيير العقد."
+C11,§7 M5; T33,"Pixel vers azimut et tests synthétiques
+حساب الاتجاه واختبارات هندسية افتراضية",ÉTABLI / مثبت,"Modèle pinhole simulé et adaptateur fisheye HPWREN ; tests géométriques. S11/S12.
+اختبار البرمجية لا يثبت دقة كاميرا واقعية.","Garder distinctes simulation idéale et calibration réelle.
+الفصل بين الكاميرا الافتراضية والواقعية."
+C12,§7 M5 : erreur ≤2°,"Précision angulaire sur cas calibrés
+دقة الاتجاه على حالات معايرة",NON VALIDÉ / غير مثبت,"2 propositions San Jacinto/Gordon reçues par IA/PeakFinder ; pending ; 0 référence indépendante acceptée. CSV rejeté avant score. S25.
+المراجعة المستقلة والدقة ≤2° غير مثبتتين.","Mouhib/relecteur : identité, pixel, incertitudes et validité de pose ; évaluer ensuite.
+قياس الخطأ بعد مراجعة مستقلة حقيقية."
+C13,§7 M5; T44,"Intersection DEM et étiquetage approximatif
+تقاطع الشعاع والتضاريس ووسم التقريب",PARTIEL / جزئي,"Calcul conditionnel disponible ; DEM Skadi/EGM96 et hauteur AGL supposée. S11/S13.
+الارتفاع وصلاحية المعايرة غير مثبتين مستقلًا.","Documenter/remplacer les hypothèses hauteur/datum/pose ; accepter la substitution DEM.
+مراجعة الفرضيات ومصدر التضاريس."
+C14,§7 M5 : médiane/p90,"Erreur de localisation sur positions connues
+خطأ الموقع على مرجع أرضي معلوم",NON VALIDÉ / غير مثبت,"0 cible terrain indépendante ; médiane/p90 réels non calculables. S11/S12.
+لا نعوّض الحقيقة الأرضية بموقع أنتجه الموديل.","Fournir coordonnées WGS84 revues, contact sol et incertitude ; compter les échecs.
+حساب median/p90 مع توثيق حالات الفشل."
+C15,"§4 P3, §7 M5; T45","Zone d’incertitude et information opérateur
+منطقة عدم اليقين ومعلومة المستعمل",PARTIEL / جزئي,"Enveloppe 27 perturbations ; confidence_level=null ; field_validated=false. Vue locale disponible. S11/S13.
+هذه حساسية وليست منطقة ثقة.","Préserver le libellé puis faire examiner l’incertitude et l’affichage Role B.
+مراجعة عدم اليقين والعرض في dashboard."
+C16,"§6/8, §7 M7","Détection réelle → M5 → dashboard
+الربط الحقيقي من الكشف إلى الخريطة",PARTIEL / جزئي,"Vrai JSON M2 reçu ; mapping v1 direct, image et UI/API bearing-only testés. Pose 2022/contact sol non validés. S25/S26.
+المثال الحقيقي يخدم، بلا موقع أرضي مختلق.","Role B : intégrer l’exemple restreint et conserver statut humain ; terrain seulement avec références/pose applicables.
+دمج المنصة النهائية يبقى مشتركًا، دون طلب annotation جديدة تلقائيًا."
+C17,§11.1; T55/T63,"Cas tunisien qualitatif FIRMS/Sentinel-2
+دراسة تونس النوعية ببيانات الأقمار",ÉTABLI / مثبت,"Replay 27-07-2023 ; UNOSAT et paire 12/27 juillet ; SCL/radiométrie/hashes conservés. S09.
+الحالة ضمن فترة الاختيار وليست test مستقلًا.","Revue d’événement souhaitable ; ne pas annoncer une précision quantitative nouvelle.
+عدم مساواة المساحة المحروقة بالنار النشطة اليومية."
+C18,§9/11; T67; D6,"Domain gap et limites explicites
+الفروق الجغرافية والمنهجية والحدود",ÉTABLI / مثبت,"WFTS US distinct du modèle Tunisie ; limites labels, résolution et périodes décrites. S05/S08/S09.
+لا نخلط نتائج قواعد مختلفة.","Maintenir ces réserves dans la soutenance et le rapport collectif.
+الإبقاء على الحدود في العرض والتقرير."
+C19,§10; D1/D4,"Tests et reproductibilité Role C
+الاختبارات وإمكانية إعادة التشغيل",ÉTABLI / مثبت,"87 tests Python et 17 contrôles API passent ; chargement/analyse UI observés en navigateur. S26.
+الأدلة تخص النسخة المحلية لا أداء ميدانيًا.","Role B : recette CI/Docker et déploiement commun à vérifier séparément.
+اختبارات المنصّة النهائية مسؤولية مشتركة."
+C20,T11; §9,"DEM Copernicus demandé au tracker
+مصدر التضاريس المذكور في المهام",ÉTABLI / مثبت,"2 tuiles Copernicus GLO-30 acquises ; extrait caméra, hashes, datum et 72 sondages de couverture vérifiés. S21/S22.
+مطلب الاقتناء متحقق، لا دقة الميدان.","Acquisition T11 fournie. Intégration en service et revue hauteur/datum restent séparées en C13.
+المصدر موجود؛ تبديل DEM في التطبيق يحتاج مراجعة."
+C21,T09; D6,"État de l’art structuré et cité
+مراجعة علمية منظّمة بالمراجع",ÉTABLI / مثبت,"Revue narrative ciblée de 10 références primaires, comparaison cibles/modèles et choix projet. S19.
+فصل الجزء C جاهز، دون ادعاء revue systématique.","Intégrer cette contribution avec l’état de l’art A/B et revue de l’encadrant.
+الدمج الجماعي في D6 يبقى مفتوحًا في C22."
+C22,"D6, §14","Contribution finale Role C au rapport
+المساهمة النهائية في تقرير الفريق",À INTÉGRER / للدمج,"Présent bilan bilingue et registre fournis ; D6 collectif 30–45 pages non constitué ici. S01/S02.
+هذا تقرير الجزء C فقط.","Fusionner avec A/B, bibliographie et recette ; validation d’équipe/encadrant.
+دمج فصول الجميع ومراجعتها دون ادعاء قبول نهائي."
+C23,D7; §7 M7,"Vidéo Role C et démonstration collective
+فيديو الجزء C والديمو الجماعية",PARTIEL / جزئي,"Vidéo 257,78 s, 8 chapitres, voix synthétique et captures montées vérifiées. S14.
+ليست سلسلة FIgLib→confirmation→forecast كاملة.","D7 : rejouer le parcours complet après intégration puis préparer la soutenance.
+تصوير/عرض الديمو المشتركة بعد الدمج."
+C24,"Stage 2; T12/T56, adaptation S02/S03","Mesogeos danger et triangulation
+توقّع الخطر والتثليث متعدد الكاميرات",OPTION / اختياري حسب النطاق,"Non réalisés ; Enhancement/stretch dans l’adaptation à 3. Edge + cas tunisien prioritaires. S02/S03/S16.
+لا تُحسب نتائج Mesogeos غير موجودة.","Confirmer l’adaptation Stage 2 avec l’encadrant ; ne pas effacer l’exigence initiale sans accord.
+توثيق تغيير النطاق وعدم افتراض الموافقة."

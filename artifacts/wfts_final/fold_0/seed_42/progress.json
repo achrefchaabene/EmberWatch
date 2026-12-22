@@ -1,0 +1,7 @@
+{
+  "status": "stage_completed",
+  "validation_complete": 9,
+  "validation_total": 10,
+  "next_experiment": "convlstm_d5_tversky",
+  "warning": "Save outputs outside this session before it ends."
+}

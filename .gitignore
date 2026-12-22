@@ -12,6 +12,31 @@ data/processed/
 # Model weights are published separately from the source repository.
 artifacts/*.keras
 
+# Portable model weights and pixel-level evaluation caches.
+artifacts/protocol_v2/*.weights.npz
+artifacts/protocol_v2/*_test_scores.npz
+artifacts/protocol_v2/*.partial
+
+artifacts/protocol_v1/
+
+# Cached third-party HPWREN source snapshots; retain selected provenance profile.
+artifacts/hpwren/*.js
+artifacts/hpwren/sites.json
+artifacts/hpwren/calibration.json
+artifacts/hpwren/camera_interface.html
+artifacts/hpwren/terrain_case_log.txt
+artifacts/hpwren/boucher_landmark_catalog.json
+
+# Rebuildable benchmark weights, synthetic fixtures and logs.
+artifacts/benchmark_smoke/
+artifacts/wfts_benchmark/
+artifacts/ndws_baselines/*.npz
+
+# Final inference weights and generated handoff packages are shared separately.
+artifacts/wfts_final/**/*.pt
+artifacts/wfts_final/**/*.npz
+artifacts/role_c_delivery/
+docs/final_report_qa/
 # M2 detection: training runs and weights are not versioned
 runs/
 *.pt
@@ -29,3 +54,6 @@ artifacts/m2_yolo_kaggle.yaml
 
 # Local weights mounted into the Docker API container
 weights/
+
+# Local human-review database and uploaded evidence are not source deliverables.
+artifacts/runtime/

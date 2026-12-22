@@ -1,0 +1,48 @@
+{
+  "schema_version": "0.1.0-proposal",
+  "alert_id": "m2-real-example-20220905-FairviewFire-bh-n-mobo-c-1662418149",
+  "camera_id": "bh-n-mobo-c",
+  "timestamp": "2022-09-05T22:49:09Z",
+  "box": [
+    1466.0,
+    924.3,
+    1589.7,
+    1012.2
+  ],
+  "smoke_base_pixel": [
+    1527.8,
+    1011.3
+  ],
+  "azimuth_degrees": 0.07103234178228018,
+  "elevation_degrees": 0.43378935578749045,
+  "enu_ray": [
+    0.0012397123904015182,
+    0.9999705712530582,
+    0.007570980188960532
+  ],
+  "field_validated": false,
+  "approximate": true,
+  "source": "supplied detection; not independent fire ground truth",
+  "calibration_date": "20261005",
+  "calibration_applicability_verified": false,
+  "location": null,
+  "uncertainty": {
+    "kind": "sampled_sensitivity_envelope_not_confidence_region",
+    "crs": "EPSG:4326",
+    "assumed_bounds": {
+      "yaw_degrees": 1.0,
+      "pitch_degrees": 0.5,
+      "height_m": 5.0
+    },
+    "geometry": null,
+    "complete": false,
+    "confidence_level": null
+  },
+  "location_policy": "bearing_only",
+  "status": "bearing_only",
+  "reason": "Requested bearing-only review; Smoke-base ground contact not verified; Calibration applicability not verified for this capture",
+  "direction_status": "hypothetical_under_supplied_calibration",
+  "ground_contact_verified": false,
+  "smoke_base_method": "bottom-centre of the box, 1% inside (heuristic, not manually checked)",
+  "detection_status": "PENDING_CONFIRMATION"
+}

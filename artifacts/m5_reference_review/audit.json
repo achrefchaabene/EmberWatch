@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-15",
+  "camera_id": "bh-n-mobo-c",
+  "capture_timestamp_utc": "2026-10-05T20:30:04+00:00",
+  "integrity_checks": {
+    "image_sha256_matches": true,
+    "image_dimensions_match": true,
+    "camera_id_consistent": true,
+    "calibration_date_matches_archive_date": true
+  },
+  "source_snapshot_checks": {
+    "sites.js": {
+      "present": true,
+      "sha256_matches": true
+    },
+    "calibration.js": {
+      "present": true,
+      "sha256_matches": true
+    },
+    "util.js": {
+      "present": true,
+      "sha256_matches": true
+    }
+  },
+  "accepted_angular_references": 0,
+  "accepted_ground_reference_count": 0,
+  "ground_reference_basis": "No independently located targets supplied; terrain intersections are predictions",
+  "field_validated": false,
+  "criterion_2_degrees_status": "not_established",
+  "historical_calibration_applicability_verified": false,
+  "candidate_sensitivity": [
+    {
+      "name": "San Jacinto Peak",
+      "pixel": [
+        2190,
+        978
+      ],
+      "coordinate_source": "https://www.summitpost.org/san-jacinto-peak/150673",
+      "reference_method": "initial great-circle azimuth from published candidate coordinates",
+      "candidate_reference_bearing_degrees": 22.650060148855616,
+      "predicted_center_bearing_degrees": 22.33647743579388,
+      "candidate_center_residual_degrees": 0.31358271306174856,
+      "pixel_box_half_width_px": 20,
+      "sampled_pixel_positions": 1681,
+      "sampled_bearing_offset_degrees": [
+        -0.6956890175862043,
+        0.6998036523478675
+      ],
+      "sampled_candidate_residual_range_degrees": [
+        0.0001708400699271806,
+        1.0092717306479244
+      ],
+      "accepted_for_accuracy": false,
+      "exclusion_reasons": [
+        "Landmark identity and pixel not independently confirmed",
+        "Coordinate and camera-position uncertainties not quantified",
+        "Camera historical pose applicability not independently established",
+        "Sampling is sensitivity only, not a confidence interval or acceptance test"
+      ]
+    }
+  ],
+  "mounting_height": {
+    "value_raw": 35.0,
+    "assumed_unit": "metres",
+    "independently_verified": false
+  },
+  "calibration_source_note": "HPWREN guide describes star-position-based alignment; this is not our held-out accuracy evidence",
+  "guide_url": "https://www.hpwren.ucsd.edu/cameras/help.html"
+}

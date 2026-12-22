@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-16",
+  "branch": "m2-detection",
+  "snapshots": [
+    {
+      "sha": "447d5cf6a4ff99fc7e6fffd4d06a8440e8171e91",
+      "url": "https://github.com/achrefchaabene/EmberWatch/blob/m2-detection/artifacts/m2_metrics.json"
+    },
+    {
+      "sha": "8619b69694e45db511af7e9ff9ba3b9720e08da7",
+      "url": "https://github.com/achrefchaabene/EmberWatch/blob/m2-detection/src/detection/contract.py"
+    }
+  ],
+  "detector_reexecuted": false,
+  "shared_contract_approved": false
+}

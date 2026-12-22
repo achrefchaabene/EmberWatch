@@ -1,0 +1,248 @@
+{
+  "field_validated": false,
+  "accuracy_claim_within_2_degrees": false,
+  "accepted_reference_count": 0,
+  "camera_id": "bh-n-mobo-c",
+  "capture_timestamp_utc": "2026-10-05T20:30:04+00:00",
+  "landmark_catalog_source": "https://www.hpwren.ucsd.edu/cameras/landmarks.js",
+  "catalog_landmarks": [
+    {
+      "angle": 21.44,
+      "dist": 1744,
+      "elev": 1368,
+      "vtilt": -9.63,
+      "type": "Valley",
+      "label": "Doane Valley"
+    },
+    {
+      "angle": 355.69,
+      "dist": 3932,
+      "elev": 1717,
+      "vtilt": 0.77,
+      "type": "Summit",
+      "label": "Morgan Hill"
+    },
+    {
+      "angle": 359.82,
+      "dist": 3532,
+      "elev": 1723,
+      "vtilt": 0.96,
+      "type": "Summit",
+      "label": "Gordon Point"
+    },
+    {
+      "angle": 22.53,
+      "dist": 57898,
+      "elev": 3278,
+      "vtilt": 1.6,
+      "type": "Summit",
+      "label": "San Jacinto Peak"
+    }
+  ],
+  "provisional_correspondences": [
+    {
+      "name": "San Jacinto Peak",
+      "latitude": 33.8144,
+      "longitude": -116.6783,
+      "coordinate_source": "https://www.summitpost.org/san-jacinto-peak/150673",
+      "coordinate_uncertainty": "Not supplied; not a surveyed reference",
+      "pixel_x": 2190,
+      "pixel_y": 978,
+      "pixel_uncertainty_px": 20,
+      "status": "provisional visual identification, needs independent review",
+      "accepted_for_accuracy_evaluation": false,
+      "reference_bearing_degrees": 22.650060148855616,
+      "azimuth_degrees": 22.33647743579388,
+      "elevation_degrees": 1.314722377992912,
+      "provisional_bearing_residual_degrees": 0.31358271306174856
+    }
+  ],
+  "terrain_examples": [
+    {
+      "pixel_x": 1536,
+      "pixel_y": 1300,
+      "result": {
+        "field_validated": false,
+        "height_assumed": true,
+        "height_basis": "Skadi EGM96 ground + published AGL interpreted as metres; mounting height not independently verified",
+        "dem_ground_elevation_m": 1652.7680000000141,
+        "assumed_camera_elevation_m": 1687.7680000000141,
+        "vertical_datum": "EGM96",
+        "max_range_m": 10000,
+        "method": "Local ENU ray / bilinear DEM, sampled at 10-m slant intervals; curvature/refraction omitted",
+        "height_sensitive": false,
+        "sensitivity_slant_range_m": [
+          1867.5878989274497,
+          1893.0578243400669
+        ],
+        "status": "modeled_ground_intersection",
+        "position_type": "conditional terrain point; not an observed fire location",
+        "latitude": 33.35126940177634,
+        "longitude": -116.91929153199351,
+        "elevation_m": 1388.4010896860727,
+        "slant_distance_m": 1875.3977347130422,
+        "bearing_degrees": 0.2543554753292877,
+        "height_sensitivity": [
+          {
+            "label": "height_minus_5m",
+            "assumed_height_m": 1682.7680000000141,
+            "latitude": 33.35120006763383,
+            "longitude": -116.91929190040635,
+            "elevation_m": 1384.647761986978,
+            "slant_distance_m": 1867.5878989274497,
+            "bearing_degrees": 0.2543554753292877
+          },
+          {
+            "label": "height_plus_5m",
+            "assumed_height_m": 1692.7680000000141,
+            "latitude": 33.35133873591885,
+            "longitude": -116.91929116358067,
+            "elevation_m": 1392.1544173851746,
+            "slant_distance_m": 1883.2075704983436,
+            "bearing_degrees": 0.2543554753292877
+          },
+          {
+            "label": "published_site_elevation_plus_agl",
+            "assumed_height_m": 1699.0,
+            "latitude": 33.351426184480175,
+            "longitude": -116.91929069891533,
+            "elevation_m": 1396.8140362288805,
+            "slant_distance_m": 1893.0578243400669,
+            "bearing_degrees": 0.2543554753292877
+          }
+        ]
+      }
+    },
+    {
+      "pixel_x": 1536,
+      "pixel_y": 1600,
+      "result": {
+        "field_validated": false,
+        "height_assumed": true,
+        "height_basis": "Skadi EGM96 ground + published AGL interpreted as metres; mounting height not independently verified",
+        "dem_ground_elevation_m": 1652.7680000000141,
+        "assumed_camera_elevation_m": 1687.7680000000141,
+        "vertical_datum": "EGM96",
+        "max_range_m": 10000,
+        "method": "Local ENU ray / bilinear DEM, sampled at 10-m slant intervals; curvature/refraction omitted",
+        "height_sensitive": false,
+        "sensitivity_slant_range_m": [
+          100.1102264758083,
+          184.15439275617246
+        ],
+        "status": "modeled_ground_intersection",
+        "position_type": "conditional terrain point; not an observed fire location",
+        "latitude": 33.33563641921138,
+        "longitude": -116.91937634609377,
+        "elevation_m": 1648.2290933926442,
+        "slant_distance_m": 119.73781841050368,
+        "bearing_degrees": 0.17208363198593205,
+        "height_sensitivity": [
+          {
+            "label": "height_minus_5m",
+            "assumed_height_m": 1682.7680000000141,
+            "latitude": 33.33546980634186,
+            "longitude": -116.91937694504723,
+            "elevation_m": 1649.7103666840442,
+            "slant_distance_m": 100.1102264758083,
+            "bearing_degrees": 0.17208363198593205
+          },
+          {
+            "label": "height_plus_5m",
+            "assumed_height_m": 1692.7680000000141,
+            "latitude": 33.33582636865066,
+            "longitude": -116.91937566324812,
+            "elevation_m": 1645.8400229623564,
+            "slant_distance_m": 142.11454172735102,
+            "bearing_degrees": 0.17208363198593205
+          },
+          {
+            "label": "published_site_elevation_plus_agl",
+            "assumed_height_m": 1699.0,
+            "latitude": 33.33618323261224,
+            "longitude": -116.9193743803646,
+            "elevation_m": 1638.1899448881268,
+            "slant_distance_m": 184.15439275617246,
+            "bearing_degrees": 0.17208363198593205
+          }
+        ]
+      }
+    },
+    {
+      "pixel_x": 2200,
+      "pixel_y": 1500,
+      "result": {
+        "field_validated": false,
+        "height_assumed": true,
+        "height_basis": "Skadi EGM96 ground + published AGL interpreted as metres; mounting height not independently verified",
+        "dem_ground_elevation_m": 1652.7680000000141,
+        "assumed_camera_elevation_m": 1687.7680000000141,
+        "vertical_datum": "EGM96",
+        "max_range_m": 10000,
+        "method": "Local ENU ray / bilinear DEM, sampled at 10-m slant intervals; curvature/refraction omitted",
+        "height_sensitive": true,
+        "sensitivity_slant_range_m": [
+          392.0627398122451,
+          1021.0296597419074
+        ],
+        "status": "modeled_ground_intersection",
+        "position_type": "conditional terrain point; not an observed fire location",
+        "latitude": 33.34254013580297,
+        "longitude": -116.91530759204367,
+        "elevation_m": 1415.9494756081383,
+        "slant_distance_m": 996.3012856213027,
+        "bearing_degrees": 23.247789709433057,
+        "height_sensitivity": [
+          {
+            "label": "height_minus_5m",
+            "assumed_height_m": 1682.7680000000141,
+            "latitude": 33.33773671799225,
+            "longitude": -116.91777743314194,
+            "elevation_m": 1575.8024495757859,
+            "slant_distance_m": 392.0627398122451,
+            "bearing_degrees": 23.247789709433057
+          },
+          {
+            "label": "height_plus_5m",
+            "assumed_height_m": 1692.7680000000141,
+            "latitude": 33.34262567549694,
+            "longitude": -116.91526360889252,
+            "elevation_m": 1418.0137591037028,
+            "slant_distance_m": 1007.0616196855553,
+            "bearing_degrees": 23.247789709433057
+          },
+          {
+            "label": "published_site_elevation_plus_agl",
+            "assumed_height_m": 1699.0,
+            "latitude": 33.3427367149744,
+            "longitude": -116.91520651415793,
+            "elevation_m": 1420.4348917571688,
+            "slant_distance_m": 1021.0296597419074,
+            "bearing_degrees": 23.247789709433057
+          }
+        ]
+      }
+    },
+    {
+      "pixel_x": 2190,
+      "pixel_y": 978,
+      "result": {
+        "field_validated": false,
+        "height_assumed": true,
+        "height_basis": "Skadi EGM96 ground + published AGL interpreted as metres; mounting height not independently verified",
+        "dem_ground_elevation_m": 1652.7680000000141,
+        "assumed_camera_elevation_m": 1687.7680000000141,
+        "vertical_datum": "EGM96",
+        "max_range_m": 10000,
+        "method": "Local ENU ray / bilinear DEM, sampled at 10-m slant intervals; curvature/refraction omitted",
+        "status": "no_intersection",
+        "reason": "No terrain intersection inside configured range"
+      }
+    }
+  ],
+  "notes": [
+    "Provisional landmark residual is not an independent accepted accuracy score.",
+    "Far landmark is outside the 10-km local-intersection domain.",
+    "DEM-derived coordinates remain conditional on camera height/pose and ground contact; trees and smoke plumes are not the ground surface."
+  ]
+}

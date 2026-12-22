@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>EmberWatch · Tunisie</title>
+<style>body{font:16px system-ui;background:#0c191a;color:#eaf3ee;margin:0;padding:24px}main{max-width:1000px;margin:auto}h1{color:#f1c65b}svg{width:100%;height:65vh;background:#142a32;border:1px solid #496267;border-radius:12px}#tip{min-height:2em}p{line-height:1.5}button,a{color:#f1c65b}button{background:#223d40;border:1px solid #718480;padding:8px;cursor:pointer}path{fill:#254238;stroke:#b9d2bf;stroke-width:.015}rect{stroke:#ffd38a;stroke-width:.006}rect:focus{stroke:white;stroke-width:.03}#error{color:#ff9f93}</style>
+<main><h1>EmberWatch · Tunisie</h1><p><a href="/m5-simulation">M5 · Caméra virtuelle et géolocalisation</a> · <a href="/m5-hpwren">Caméra réelle HPWREN</a></p><p id="status">Chargement…</p><p>Rejeu historique · grille 0,25° (~25 km). Probabilité de détection FIRMS d’un feu de végétation présumé le lendemain. Ce prototype ne fournit pas une alerte opérationnelle.</p><button id="toggle">Afficher les cellules au-dessus du seuil</button> <a href="/api/v1/forecast/tunisia/alerts">GeoJSON</a><p>Couleurs : probabilité faible → élevée. Le filtre utilise le seuil choisi sur la validation.</p><p id="tip" aria-live="polite">Survolez une cellule pour ses coordonnées et sa probabilité.</p><svg viewBox="7 -38 5.5 8.5" role="img" aria-label="Carte géographique des prévisions en Tunisie"><g id="country"></g><g id="cells"></g></svg><p id="error"></p></main>
+<p style="max-width:1000px;margin:auto"><a href="/m5-alert">Relier une detection a une position approximative</a></p>
+<script>
+const ns='http://www.w3.org/2000/svg';let onlyAlerts=false;let data;
+function polygon(rings){return rings.map(r=>r.map((p,i)=>(i?'L':'M')+p[0]+','+(-p[1])).join(' ')+'Z').join(' ')}
+function draw(){
+ const group=document.querySelector('#cells');group.replaceChildren();const threshold=data.threshold??data.threshold_selected_on_2023_validation;
+ data.grid.latitude.forEach((lat,r)=>data.grid.longitude.forEach((lon,c)=>{
+  const eligible=data.eligible_mask?data.eligible_mask[r][c]:true;
+  if(!eligible||(onlyAlerts&&!data.alert_mask[r][c]))return;
+  const probability=data.probability_grid[r][c],el=document.createElementNS(ns,'rect');
+  for(const [key,value] of Object.entries({x:lon-.125,y:-lat-.125,width:.25,height:.25,fill:`hsl(${45*(1-probability)} 95% 50%)`,'fill-opacity':.12+.78*probability,tabindex:0}))el.setAttribute(key,value);
+  const label=`Latitude ${lat.toFixed(3)} · Longitude ${lon.toFixed(3)} · Probabilité ${(probability*100).toFixed(2)}% · ${probability>=threshold?'Au-dessus':'En dessous'} du seuil`;
+  el.setAttribute('aria-label',label);const title=document.createElementNS(ns,'title');title.textContent=label;el.append(title);
+  for(const event of ['mouseenter','focus'])el.addEventListener(event,()=>document.querySelector('#tip').textContent=label);
+  group.append(el);
+ }));
+}
+async function get(url){const response=await fetch(url);if(!response.ok)throw Error('Données indisponibles : '+url);return response.json()}
+Promise.all([get('/api/v1/forecast/tunisia/latest'),get('/api/v1/tunisia/boundary')]).then(([forecast,boundary])=>{
+ data=forecast;const polygons=boundary.type==='MultiPolygon'?boundary.coordinates:[boundary.coordinates];
+ polygons.forEach(poly=>{const path=document.createElementNS(ns,'path');path.setAttribute('d',polygon(poly));path.setAttribute('fill-rule','evenodd');document.querySelector('#country').append(path)});
+ document.querySelector('#status').textContent=`${forecast.model} · ${forecast.source_date} → ${forecast.forecast_for} · ${forecast.summary.predicted_alert_cells} cellules au-dessus du seuil ${Number(forecast.threshold??forecast.threshold_selected_on_2023_validation).toFixed(3)}`;draw();
+}).catch(error=>document.querySelector('#error').textContent=error.message);
+document.querySelector('#toggle').onclick=()=>{onlyAlerts=!onlyAlerts;document.querySelector('#toggle').textContent=onlyAlerts?'Afficher toutes les cellules':'Afficher les cellules au-dessus du seuil';if(data)draw()};
+</script></html>

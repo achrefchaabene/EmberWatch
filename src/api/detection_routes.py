@@ -9,6 +9,7 @@ The detector is loaded once, lazily, from EMBERWATCH_DETECTOR_WEIGHTS
 
 from __future__ import annotations
 
+import hashlib
 import io
 import os
 from collections import deque
@@ -19,6 +20,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 
+from src.api.review_store import get_review_store
 from src.detection.alert_rule import AlertRule
 from src.detection.contract import Alert, Detection, build_alert
 
@@ -90,6 +92,7 @@ async def detect(
     camera_id: str = Form("CAM-UNKNOWN"),
     timestamp: str | None = Form(None, description="Frame time, UTC ISO-8601"),
     detector: SmokeDetector = Depends(get_detector),
+    review_store=Depends(get_review_store),
 ) -> dict:
     """Detect smoke on one frame and apply the retained alert rule for this camera.
 
@@ -98,7 +101,10 @@ async def detect(
     with a score >= 0.38), once per episode; the episode ends after 10 min below 0.30.
     The alert is always PENDING_CONFIRMATION (human confirmation, principle P1).
     """
-    frame, frame_reasons = _decode_image(await image.read())
+    raw = await image.read(10 * 1024 * 1024 + 1)
+    if len(raw) > 10 * 1024 * 1024:
+        raise HTTPException(413, 'Image limitée à 10 MiB pour la recette locale.')
+    frame, frame_reasons = _decode_image(raw)
     h, w = frame.shape[:2]
     detections: list[Detection] = detector.predict(frame)
     score = detections[0].confidence if detections else 0.0  # predict() sorts by confidence
@@ -129,6 +135,19 @@ async def detect(
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         if alert:
             alert.evidence_frames = list(names)
+            # Archive source evidence separately from later human decisions.
+            # PNG review rendering preserves the decoded original pixel frame.
+            from PIL import Image
+            preview = io.BytesIO()
+            Image.fromarray(frame).save(preview, format='PNG')
+            box = alert.box
+            review_store.add(alert.model_dump(), preview.getvalue(), 'image/png', 'detector_upload',
+                dict(image_size=[w, h], coordinate_frame='original_image_pixels',
+                     smoke_base_px=[(box[0]+box[2])/2, box[3]-.01*(box[3]-box[1])],
+                     smoke_base_method='unverified bottom-box heuristic, not ground contact',
+                     original_upload_sha256=hashlib.sha256(raw).hexdigest(),
+                     limitations='Base heuristique non validée ; calibration uniquement pour caméra compatible.',
+                     field_validated=False))
             _alerts.append(alert)
     return {
         "camera_id": camera_id,

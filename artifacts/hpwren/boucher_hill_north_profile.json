@@ -1,0 +1,43 @@
+{
+  "camera_id": "bh-n-mobo-c",
+  "site_name": "Boucher Hill, on Palomar Mountain",
+  "latitude": 33.33462,
+  "longitude": -116.91938,
+  "site_elevation_raw": 1664,
+  "camera_agl_raw": 35.0,
+  "nominal_azimuth_degrees": 0,
+  "nominal_horizontal_fov_degrees": 90,
+  "published_calibration": {
+    "roll": -0.57,
+    "pitch": -0.226,
+    "yaw": -0.341,
+    "k_ratio": 0.880696,
+    "k1": -0.059876,
+    "cx": -20.388,
+    "cy": 7.256,
+    "k2": -0.01802,
+    "calibration_date": "20261005"
+  },
+  "metadata_retrieved_at_utc": "2026-11-06T02:18:39.089237+00:00",
+  "sources": [
+    "https://www.hpwren.ucsd.edu/cameras/sites.js",
+    "https://www.hpwren.ucsd.edu/cameras/calibration.js",
+    "https://www.hpwren.ucsd.edu/cameras/help.html"
+  ],
+  "sha256": {
+    "sites.js": "7fbac83298221618092dcca6b829f9a1d1d52db51f225793652007865ba806f3",
+    "calibration.js": "f4ec88fd5ceb314b9c39be4c1f5cc03b6d358b36b6063d2ebe9d6d5719ff191a",
+    "util.js": "a420dc5f9deff8ed482811abc5dcb80890ddcc3d22e86f9ccccfa4e86f60d5e3"
+  },
+  "ready_for_existing_pinhole_cli": false,
+  "field_validated": false,
+  "pending": [
+    "Independently confirm image landmark correspondences and reference coordinates",
+    "Verify camera mounting height and calibration applicability",
+    "Evaluate against held-out ground references before any field accuracy or fire-position claim"
+  ],
+  "native_fisheye_adapter_implemented": true,
+  "projection_source_sha256": "084d759dcf13b3174f657ccd7ce812ffe13d1561ae66f62393cb26a44d178734",
+  "local_dem_acquired": true,
+  "native_ground_intersection_implemented": true
+}

@@ -1,0 +1,60 @@
+{
+  "name": "persistence_d1_none",
+  "kind": "persistence",
+  "days": 1,
+  "loss": null,
+  "seconds": 494.6682856082916,
+  "calibration": {
+    "coef": 1.0,
+    "intercept": 0.0,
+    "threshold": 1.52587890625e-05
+  },
+  "raw_selection": {
+    "ap": 0.17943726306965438,
+    "f1": 0.4218931657628633,
+    "precision": 0.41754972805964813,
+    "recall": 0.4263279159727948,
+    "brier": 0.0029004616307040346,
+    "ece": 0.002892876436171769,
+    "pixels": 123604992,
+    "positives": 306853,
+    "threshold": 1.52587890625e-05,
+    "reliability": [
+      {
+        "count": 123291688,
+        "probability": 7.62939453125e-06,
+        "frequency": 0.0014277767046226182
+      },
+      {
+        "count": 313304,
+        "probability": 0.9999923706054688,
+        "frequency": 0.41754972805964813
+      }
+    ],
+    "metric_method": "pooled pixel histogram; 65536 bins; AP/Brier/ECE quantized"
+  },
+  "selection": {
+    "ap": 0.17943726306965438,
+    "f1": 0.4218931657628633,
+    "precision": 0.41754972805964813,
+    "recall": 0.4263279159727948,
+    "brier": 0.0029004616307040346,
+    "ece": 0.002892876436171769,
+    "pixels": 123604992,
+    "positives": 306853,
+    "threshold": 1.52587890625e-05,
+    "reliability": [
+      {
+        "count": 123291688,
+        "probability": 7.62939453125e-06,
+        "frequency": 0.0014277767046226182
+      },
+      {
+        "count": 313304,
+        "probability": 0.9999923706054688,
+        "frequency": 0.41754972805964813
+      }
+    ],
+    "metric_method": "pooled pixel histogram; 65536 bins; AP/Brier/ECE quantized"
+  }
+}
