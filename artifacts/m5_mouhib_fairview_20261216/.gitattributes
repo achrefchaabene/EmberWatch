@@ -1,0 +1,4 @@
+# Preserve original Fairview evidence bytes
+m2_alert_bh-n-mobo-c_fairview.json -text
+fairview_bh-n_scores.csv -text
+evidence_receipt_20261217.json -text
