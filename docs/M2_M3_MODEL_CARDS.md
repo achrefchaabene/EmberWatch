@@ -101,3 +101,8 @@ Format inspiré de Mitchell et al., *Model Cards for Model Reporting* (2019). To
 | M3 v1 & M3 v2 | `src/temporal/m3.py`, [06_m3_temporal_kaggle.ipynb](../notebooks/06_m3_temporal_kaggle.ipynb), [10_m3v2_temporal_kaggle.ipynb](../notebooks/10_m3v2_temporal_kaggle.ipynb), `docs/results/m3_results.json`, `docs/results/m3v2_results.json` |
 | Règles temporelles, hystérésis, fusion, caméras non vues | `src/evaluation/metrics.py`, `scripts/evaluate_figlib_reports.py`, `scripts/samepos_rule.py`, `docs/results/hyst_results.json`, `docs/results/fusion_results.json`, `docs/results/test_compare.json` |
 | Analyse visuelle des erreurs | [09_m2_error_sheets_kaggle.ipynb](../notebooks/09_m2_error_sheets_kaggle.ipynb), `docs/results/m2_test_error_catalogue.csv` |
+
+## Compatibilité du contrat d'alerte v1 — repère de grille des tuiles (`tiles`)
+
+- **Alertes générées depuis le contrat v1 aligné (`box_to_tiles` / `src/temporal/m3.py`)** : grille **6×4** de tuiles `256 px` sur repère normalisé `1536×1024`, avec des identifiants compris entre **`0` et `23`**.
+- **Alertes historiques archivées (ex. preuve Fairview `artifacts/m5_mouhib_fairview_20261216/m2_alert_bh-n-mobo-c_fairview.json`)** : conservent les identifiants issus de l'ancienne grille **`224 px`** (notamment `62` et `63`). Ces identifiants historiques ne doivent **ni être réinterprétés** sur la grille `0–23`, **ni être modifiés rétroactivement** dans le JSON source afin de préserver son empreinte SHA-256 et sa provenance.

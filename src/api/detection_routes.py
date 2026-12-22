@@ -101,6 +101,12 @@ async def detect(
     with a score >= 0.38), once per episode; the episode ends after 10 min below 0.30.
     The alert is always PENDING_CONFIRMATION (human confirmation, principle P1).
     """
+    # Reject invalid provided timestamps before mutating temporal state.
+    if timestamp is not None:
+        try:
+            timestamp = Alert._check_utc_iso8601(timestamp)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
     raw = await image.read(10 * 1024 * 1024 + 1)
     if len(raw) > 10 * 1024 * 1024:
         raise HTTPException(413, 'Image limitée à 10 MiB pour la recette locale.')
