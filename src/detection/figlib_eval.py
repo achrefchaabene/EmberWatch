@@ -63,6 +63,29 @@ def camera_of(sequence: str) -> str:
     return sequence.rsplit("_", 1)[-1] if "_" in sequence else "unknown"
 
 
+def sequences_from_manifest(manifest_csv: Path, split: str) -> set[str]:
+    """Read sequence names for one split (`train`, `val`, or `test`) from an M1 split manifest CSV.
+
+    Compatible with Role B's `temporal_split_sequences.csv` (`sequence_id`, `split`).
+    """
+    with Path(manifest_csv).open(encoding="utf-8", newline="") as fh:
+        reader = csv.DictReader(fh)
+        cols = set(reader.fieldnames or [])
+        seq_col = "sequence_id" if "sequence_id" in cols else ("sequence" if "sequence" in cols else None)
+        if seq_col is None or "split" not in cols:
+            raise ValueError(
+                f"Manifest {manifest_csv} must contain 'split' and 'sequence_id' (or 'sequence') columns"
+            )
+        selected = {
+            row[seq_col].strip()
+            for row in reader
+            if row.get("split", "").strip().lower() == split.lower() and row.get(seq_col, "").strip()
+        }
+    if not selected:
+        raise ValueError(f"No sequences found for split '{split}' in {manifest_csv}")
+    return selected
+
+
 def list_frames(root: Path, sequences: set[str] | None = None) -> list[dict]:
     """One record per labelled frame: sequence (folder name), path, offset, smoke label.
 
@@ -223,12 +246,17 @@ def main() -> None:
     parser.add_argument("--overlap", type=float, default=0.2, help="SAHI tile overlap ratio")
     parser.add_argument("--no-global", action="store_true", help="SAHI tiles only, without the full-frame pass")
     parser.add_argument("--sequences", type=Path, help="text file, one sequence folder name per line")
+    parser.add_argument("--manifest", type=Path, help="M1 split manifest CSV (e.g. temporal_split_sequences.csv)")
+    parser.add_argument("--manifest-split", default="test", choices=("train", "val", "test"),
+                        help="split column value to select when --manifest is given")
     parser.add_argument("--set-name", default="test 2024-2026", help="which FIgLib split is scored (for the report)")
     parser.add_argument("--report-threshold", type=float, default=0.38, help="threshold of the per-sequence table")
     parser.add_argument("--thresholds", type=float, nargs="+", default=list(DEFAULT_THRESHOLDS))
     parser.add_argument("--limit", type=int, default=0, help="score only the first N frames (smoke test)")
     parser.add_argument("--out", type=Path, default=Path("artifacts/m2_figlib"))
     args = parser.parse_args()
+    if args.sequences and args.manifest:
+        parser.error("Use either --sequences or --manifest, not both")
     if not args.weights.is_file():
         parser.error(f"Weights do not exist: {args.weights}")
     if min(args.thresholds + [args.report_threshold]) < args.conf_floor:
@@ -242,7 +270,9 @@ def main() -> None:
     from src.detection.detector import SmokeDetector
 
     wanted = None
-    if args.sequences:
+    if args.manifest:
+        wanted = sequences_from_manifest(args.manifest, args.manifest_split)
+    elif args.sequences:
         wanted = {line.strip() for line in args.sequences.read_text(encoding="utf-8").splitlines() if line.strip()}
     frames = list_frames(args.frames, wanted)
     if args.limit:

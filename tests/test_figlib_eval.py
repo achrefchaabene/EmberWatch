@@ -4,8 +4,21 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.detection.figlib_eval import (camera_of, frame_offset, list_frames, mode_name, per_camera, per_sequence,
-                                       read_boxes, read_rows, score_frames, summarize, write_boxes, write_rows)
+from src.detection.figlib_eval import (
+    camera_of,
+    frame_offset,
+    list_frames,
+    mode_name,
+    per_camera,
+    per_sequence,
+    read_boxes,
+    read_rows,
+    score_frames,
+    sequences_from_manifest,
+    summarize,
+    write_boxes,
+    write_rows,
+)
 
 
 def test_offset_is_read_from_the_file_name():
@@ -114,3 +127,20 @@ def test_mode_name_keeps_v1_file_names_and_marks_new_settings():
     assert mode_name(False) == "sahi"  # v1 default: same file names as before
     assert mode_name(False, 1024, 0.1, True) == "sahi_t1024_o10"
     assert mode_name(False, 640, 0.2, False) == "sahi_t640_o20_noglobal"
+
+
+def test_sequences_from_manifest_reads_role_b_temporal_split(tmp_path):
+    manifest = tmp_path / "temporal_split_sequences.csv"
+    manifest.write_text(
+        "sequence_id,split\n"
+        "20190601_FireA_hp-n-mobo-c,train\n"
+        "20220701_FireB_om-w-mobo-c,val\n"
+        "20240801_FireC_rm-s-mobo-c,test\n",
+        encoding="utf-8",
+    )
+    assert sequences_from_manifest(manifest, "val") == {"20220701_FireB_om-w-mobo-c"}
+    assert sequences_from_manifest(manifest, "test") == {"20240801_FireC_rm-s-mobo-c"}
+    with pytest.raises(ValueError, match="must contain"):
+        bad = tmp_path / "bad.csv"
+        bad.write_text("foo,bar\n1,2\n", encoding="utf-8")
+        sequences_from_manifest(bad, "test")

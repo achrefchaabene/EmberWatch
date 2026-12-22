@@ -48,3 +48,27 @@ def test_cameras_are_independent():
     d = rule.update("B", 0.9)
     assert not d.new_alert  # one hit on A and one on B is not 2 of 3 on one camera
     assert rule.update("A", 0.9).new_alert
+
+
+def test_multi_hour_gap_expires_stale_hit_and_flags_degraded_mode():
+    # Regression: a single hit hours ago must NOT combine with one new hit into a 2/3 alert.
+    times = [
+        "2024-07-01T10:00:00Z",
+        "2024-07-01T13:00:00Z",  # 3-hour gap -> stale hit cleared, degraded reason emitted
+        "2024-07-01T13:01:00Z",  # second consecutive fresh hit -> triggers alert
+    ]
+    out = _run([0.85, 0.85, 0.85], times)
+    assert not out[0].new_alert and not out[0].frame_gap
+    assert not out[1].new_alert and not out[1].active
+    assert out[1].frame_gap and out[1].degraded_reasons == ["frame_gap"]
+    assert out[2].new_alert and out[2].active and not out[2].frame_gap
+
+
+def test_gap_just_above_max_gap_minutes_resets_window():
+    times = [
+        "2024-07-01T10:00:00Z",
+        "2024-07-01T10:06:00Z",  # 6 min > 5 min default max_gap_minutes
+    ]
+    out = _run([0.9, 0.9], times)
+    assert not out[1].new_alert
+    assert out[1].frame_gap and "frame_gap" in out[1].degraded_reasons

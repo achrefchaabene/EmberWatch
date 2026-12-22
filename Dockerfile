@@ -1,24 +1,27 @@
-# EmberWatch API (FastAPI): M2 smoke detection + M6 forecast endpoints, CPU only.
+# EmberWatch API (FastAPI): M2 ONNX smoke detection + M6 forecast endpoints, CPU only.
 FROM python:3.11-slim
 
 WORKDIR /app
 
-# CPU-only PyTorch first (about 5x smaller than the default CUDA build).
-# Override with --build-arg TORCH_INDEX=https://pypi.org/simple if that index is unreachable.
-ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
-RUN pip install --no-cache-dir torch torchvision --index-url ${TORCH_INDEX}
 COPY requirements-api.txt .
-RUN pip install --no-cache-dir -r requirements-api.txt \
-    # headless OpenCV: same API, no libGL / system packages needed in a server image
-    && pip uninstall -y opencv-python \
-    && pip install --no-cache-dir opencv-python-headless
+RUN pip install --no-cache-dir -r requirements-api.txt
+
+# Optional PyTorch + Ultralytics + SAHI fallback for .pt checkpoints (default: lightweight ONNX Runtime).
+ARG INSTALL_TORCH=false
+ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
+RUN if [ "$INSTALL_TORCH" = "true" ]; then \
+        pip install --no-cache-dir torch torchvision --index-url ${TORCH_INDEX} \
+        && pip install --no-cache-dir ultralytics sahi \
+        && pip uninstall -y opencv-python \
+        && pip install --no-cache-dir opencv-python-headless; \
+    fi
 
 COPY src/ src/
 COPY configs/ configs/
 COPY artifacts/forecast_sample.json artifacts/forecast_sample.json
 
-# Weights are not versioned in git: mount them (see docker-compose.yml).
-ENV EMBERWATCH_DETECTOR_WEIGHTS=/app/weights/m2_smoke_best.pt \
+# Weights are not versioned in git: mount m2_fp32.onnx (or m2_smoke_best.pt with INSTALL_TORCH=true).
+ENV EMBERWATCH_DETECTOR_WEIGHTS=/app/weights/m2_fp32.onnx \
     EMBERWATCH_DEVICE=cpu \
     YOLO_CONFIG_DIR=/tmp/Ultralytics
 
