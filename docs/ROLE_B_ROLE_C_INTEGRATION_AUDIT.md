@@ -754,3 +754,189 @@ ouvertes.
 Statut :
 
 COLLECTIVE_TECHNICAL_INTEGRATION_COMPLETED_WITH_LIMITATIONS
+
+
+## 11. Actualisation de la recette collective - 22/12/2026
+
+Responsable : Ghofrane Maaoui - Role B.
+
+Cette section actualise les conclusions historiques
+sans supprimer les preuves ni les observations precedentes.
+
+### 11.1. Contexte
+
+- PR #5 : Draft.
+- Branche : integration/role-b-collective-20261218.
+- Commit teste : b28ea8fb51d0e49e0fedb30eb3839ca48dd75b9c.
+- Environnement : Windows, Python 3.11.9, Pytest 9.2.0.
+- Reviewers : Achref Chaabane et Abd-Elmouhib-Souri.
+
+### 11.2. Archive originale Role C
+
+Archive : EmberWatch_Role_C_handoff.zip.
+
+Taille : 2 294 872 octets.
+Nombre d'entrees : 43.
+
+SHA256 :
+
+ec476ac8f24560d0090266f6c703d4489c4b9ed3dcd25c9f7d866c21218d0f79
+
+Taille, SHA256 et CRC : PASS.
+
+Archive originale transmise par Achref Chaabane.
+Aucune reconstruction ni modification.
+Ressource externe locale, non publiee dans Git.
+
+### 11.3. Resolution de l'ancien echec
+
+Test :
+
+tests/test_wfts_delivery.py::WFTSDeliveryTests::test_package_checksums_and_selected_threshold_provenance
+
+Cause historique : absence du ZIP handoff original.
+
+Relance ciblee : 1 passed, 2 deselected.
+Duree : 245.60 secondes.
+Code de sortie : 0.
+
+Journal : role_c_original_handoff_targeted_20261222.log
+
+SHA256 :
+
+a7b7a29b4fab5d07a749730e0563d7fa1d8bf7faf55c7f04d01851b0d0add39f
+
+### 11.4. Regression collective actualisee
+
+| Indicateur | 18/12/2026 | 22/12/2026 |
+|---|---:|---:|
+| Tests recenses | 1445 | 1445 |
+| Tests reussis | 1442 | 1444 |
+| Tests echoues | 1 | 0 |
+| Tests ignores | 2 | 1 |
+| Sous-tests reussis | 763 | 763 |
+| Avertissements | 9 | 8 |
+| Code de sortie | 1 | 0 |
+
+Duree Pytest : 463.52 secondes.
+
+Journal actuel : collective_regression_b28ea8f_20261222.log
+
+SHA256 :
+
+f603cccd9cc27a3d1514930507ec175c8b629db9c22532d878d32ee1b70f8a61
+
+Journal historique conserve : results.txt.
+Encodage historique : UTF-16.
+
+SHA256 historique :
+
+654115f71496aae5207364125038679e599acec86e9a37c34ebd5682dc1c3808
+
+### 11.5. Skips et avertissements
+
+Unique skip actuel : tests/test_evaluate_subsets.py:75.
+
+Cause : creation de lien symbolique non autorisee
+sous Windows (WinError 1314).
+
+Le rapport historique confirme deux skips mais ne
+contient pas leurs identifiants precis. Aucun rapport
+JUnit complementaire n'a ete retrouve dans le
+repertoire historique.
+
+Les deux anciens skips ne sont donc pas identifies
+avec certitude.
+
+Les huit avertissements actuels concernent la
+depreciation des operations affines dans Rasterio
+et scripts/complete_role_c_evidence.py.
+
+Les tests ignores ne sont pas comptes comme valides.
+
+### 11.6. Comparaison avec Role C
+
+Sur le meme head b28ea8f, Achref rapporte :
+1435 passed, 10 skipped, 0 failed et 601 subtests passed.
+
+Ses resultats concernent son propre environnement.
+Ils ne remplacent pas la presente regression Role B.
+
+### 11.7. Perimetre M4
+
+Commit experimental publie sur role-b :
+
+e3f8bd729e8859c24bad9f68928e5820ee2e6674
+
+Ce commit n'est pas inclus dans le head b28ea8f.
+
+Bilan VAL :
+
+- 14 predictions reproduites sans difference numerique.
+- 13 ROI dans l'evaluation principale.
+- 10 ROI dans l'analyse haute confiance.
+- 0 faux positif elimine.
+- 1 vrai positif perdu.
+- F1 M2 : 91.67 %.
+- F1 M2+M4 : 86.96 %.
+- Tests unitaires Shadow : 9/9.
+
+Achref confirme les 9 tests unitaires, sans
+reproduction independante des 14 predictions reelles
+faute d'artefacts externes.
+
+M4 reste experimental, sans gain demontre
+et sans suppression des alertes M2.
+
+Action operationnelle : PRESERVE_M2.
+
+Integration proposee dans PR #5 par cherry-pick
+cible apres synchronisation avec main.
+
+### 11.8. Fairview et M6
+
+PR #4 fermee sans merge selon Role C, ses preuves
+etant deja reprises dans PR #5.
+
+Restrictions maintenues :
+
+- JSON source Fairview intact et PENDING_CONFIRMATION.
+- Revue humaine separee.
+- M5 bearing_only, location=null, sans polygone.
+- Forecast Tunisie : historical_replay.
+- Aucune attribution si top_drivers est vide.
+
+Les controles physiques COG restent documentes
+en section 9.3. La certification exhaustive COG
+et HTTP Range reste distincte.
+
+### 11.9. Actions restantes avant merge
+
+- Correction, relecture et merge de PR #6.
+- Synchronisation de la branche collective avec main.
+- Documentation de la nouvelle grille M2 6x4 et
+  preservation des identifiants Fairview historiques.
+- Integration ciblee du commit M4 e3f8bd7.
+- Nouvelle regression sur le futur head.
+- Test M2 avec poids reels.
+- Validation des contrats communs et de l'architecture.
+- Validation et signature collective du PV.
+
+Aucun nouvel entrainement M4 ni aucune nouvelle
+annotation M5 ne sont demandes.
+
+### 11.10. Conclusion actualisee
+
+L'ancien echec lie a l'archive Role C est resolu.
+
+La regression collective du head b28ea8f donne
+1444 passed, 0 failed, 1 skipped et 763 subtests passed.
+
+La validation scientifique et la recette finale
+apres integration de PR #6 et de M4 restent ouvertes.
+
+La PR #5 demeure en Draft.
+
+Statut :
+
+COLLECTIVE_REGRESSION_PASSED_FINAL_ACCEPTANCE_PENDING
