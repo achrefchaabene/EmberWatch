@@ -122,7 +122,7 @@ Il n'y a **aucune copie** entre les splits (contrôle MD5), et le rapport indiqu
 | Augmentations YOLO | mosaic 1,0 (coupée les 10 dernières epochs), scale 0,5, translate 0,1, flip horizontal 0,5 | Géométrie réaliste pour des caméras fixes |
 | Albumentations | ToGray 0,12 · luminosité/contraste 0,2 · JPEG 0,2 · bruit 0,05 · flou 0,05 | Issues de l'EDA |
 
-![Courbes d'entraînement](img/c01_training_curves.png)
+> *Source reproductible :* [m2_training_curves.csv](../artifacts/m2_training_curves.csv) et cellule 8c de [02_m2_train_yolo_kaggle.ipynb](../notebooks/02_m2_train_yolo_kaggle.ipynb).
 
 *Figure 1 — Courbes d'entraînement et de validation sur 84 epochs (cellule 8c).*
 
@@ -138,7 +138,7 @@ Il n'y a **aucune copie** entre les splits (contrôle MD5), et le rapport indiqu
 
 **→ L'arrêt anticipé était justifié.** Un gain futur viendra de **données du domaine cible**, pas d'epochs supplémentaires.
 
-![Matrice de confusion normalisée](img/c02_confusion_matrix.png)
+> *Source reproductible :* sortie Ultralytics `confusion_matrix_normalized.png` générée par [02_m2_train_yolo_kaggle.ipynb](../notebooks/02_m2_train_yolo_kaggle.ipynb) (`src/detection/train.py`, `plots=True`).
 
 *Figure 4 — Matrice de confusion normalisée (classe unique renommée « item »).*
 
@@ -149,7 +149,7 @@ Il n'y a **aucune copie** entre les splits (contrôle MD5), et le rapport indiqu
 
 **Matrice de confusion :** 96 % des fumées de validation sont détectées. La colonne « background » vaut toujours 1 avec une seule classe, donc elle n'apporte pas d'information. La classe s'appelle « item » parce qu'Ultralytics renomme la classe unique quand `single_cls=True`.
 
-![Courbe F1 / confiance](img/c03_f1_curve.png)
+> *Source reproductible :* sortie Ultralytics `F1_curve.png` générée par [02_m2_train_yolo_kaggle.ipynb](../notebooks/02_m2_train_yolo_kaggle.ipynb) (`plots=True`).
 
 *Figure 2 — Courbe F1 selon le seuil de confiance.*
 
@@ -160,7 +160,7 @@ Il n'y a **aucune copie** entre les splits (contrôle MD5), et le rapport indiqu
 
 **Seuil de confiance :** le F1 maximal vaut **0,82 au seuil 0,379**, sur un plateau large (F1 ≥ 0,80 entre environ 0,25 et 0,55). Le point de fonctionnement final sera choisi avec M3 et M4 (règle P2 du cahier des charges).
 
-![Courbe précision / rappel](img/c04_pr_curve.png)
+> *Source reproductible :* sortie Ultralytics `PR_curve.png` générée par [02_m2_train_yolo_kaggle.ipynb](../notebooks/02_m2_train_yolo_kaggle.ipynb) (`plots=True`).
 
 *Figure 3 — Courbe précision / rappel (aire = mAP@0,5 de 0,843).*
 
@@ -183,7 +183,7 @@ Il n'y a **aucune copie** entre les splits (contrôle MD5), et le rapport indiqu
 | D-Fire sans empreinte commune avec train + val (`dfire_dhash_disjoint`) | 3 262 | 0,840 | 0,536 | 0,830 | 0,796 |
 | *(version initiale : train seulement)* | *3 340* | *0,839* | *0,535* | *0,835* | *0,791* |
 
-![Métriques de test corrigées](img/c06_test_metrics_fixed.png)
+> *Source reproductible :* [m2_metrics.json](../artifacts/m2_metrics.json) généré par `python -m src.detection.evaluate` (cellule 9 de [02_m2_train_yolo_kaggle.ipynb](../notebooks/02_m2_train_yolo_kaggle.ipynb)).
 
 *Figure 5 — Sortie de l'évaluation corrigée sur le test (cellule 9).*
 
@@ -222,7 +222,7 @@ Il n'y a **aucune copie** entre les splits (contrôle MD5), et le rapport indiqu
 
 Le contrôle porte sur 15 images, avec le code de production (`SmokeDetector`, YOLO + SAHI) : **aucune fumée ratée et aucune fausse alerte**.
 
-![Prédictions sur des images de test](img/m2_test_predictions.png)
+![Prédictions sur des images de test](../artifacts/m2_test_predictions.png)
 
 *Figure 6 — Prédictions de `SmokeDetector` (YOLO + SAHI) sur 6 images de test (cellule 10).*
 
@@ -231,7 +231,7 @@ Le contrôle porte sur 15 images, avec le code de production (`SmokeDetector`, Y
 - **Raisonnement.** Six images sont un exemple, pas une statistique : elles valident le code, les chiffres fiables restent ceux des 4 403 images.
 - **Décision.** Le contrôle visuel avec le code de l'API fait partie de chaque évaluation.
 
-![Analyse d'erreurs : vérité en vert, prédiction en orange](img/m2_error_analysis.png)
+![Analyse d'erreurs : vérité en vert, prédiction en orange](../artifacts/m2_error_analysis.png)
 
 *Figure 7 — Analyse d'erreurs, 9 images à graine fixe : vérité en vert, prédiction en orange (cellule 10b).*
 
@@ -248,7 +248,7 @@ Le contrôle porte sur 15 images, avec le code de production (`SmokeDetector`, Y
 | D-Fire avec fumée (10b) | 3 | 4 fumées sur 4 | WEB11713 : l'annotation encadre un coucher de soleil |
 | D-Fire sans fumée (10b) | 3 | 3 vrais négatifs | Cumulus, nuages de nuit éclairés par la lune, ciel strié |
 
-![Annotations vides des images AoF](img/c09_aof_labels_empty.png)
+> *Source reproductible :* vérification des labels AoF dans [02_m2_train_yolo_kaggle.ipynb](../notebooks/02_m2_train_yolo_kaggle.ipynb) et test de non-régression `tests/test_prepare_dataset.py`.
 
 *Figure 8 — Annotations des trois images AoF sans boîte.*
 
@@ -271,7 +271,7 @@ Le contrôle porte sur 15 images, avec le code de production (`SmokeDetector`, Y
 | **0007** | D-Fire à 0,39 au test contre 0,84 en validation ; 5 283 boîtes au lieu de 2 408 | Les images traitées sont des liens symboliques ; `Path.resolve()` menait aux annotations **brutes** (fumée + feu) | Chemins gardés sans suivre le lien ; arrêt si une image sort du jeu traité ; test de non-régression |
 | **0008** | Aucune boîte affichée malgré un mAP de 0,84 | Filtre sur le nom « smoke », alors que la classe unique s'appelle « item » : l'API n'aurait jamais émis d'alerte | `is_smoke()` garde toutes les boîtes d'un modèle à une classe ; tests |
 
-![Correctif 0007 : l'évaluation lisait les annotations brutes](img/c05_bug0007_raw_labels.png)
+> *Archive diagnostic :* correctif 0007 (commit `da3a2d2`), vérifié par `tests/test_evaluate_subsets.py`.
 
 *Figure 9 — Avant le correctif 0007 : l'évaluation lit les annotations brutes.*
 
@@ -280,7 +280,7 @@ Le contrôle porte sur 15 images, avec le code de production (`SmokeDetector`, Y
 - **Raisonnement.** Un test deux fois plus bas que la validation n'est pas crédible : bug avant tout. Preuve : 5 283 ≠ 2 408. Cause : liens vers les fichiers bruts suivis par `Path.resolve()`.
 - **Décision.** Correctif 0007 (chemins sans suivre les liens, garde-fou, test de non-régression) ; ces chiffres sont invalidés.
 
-![Correctif 0008 : aucune boîte avant la correction](img/c07_bug0008_no_boxes.png)
+> *Archive diagnostic :* correctif 0008 (commit `43610c6`), vérifié par `tests/test_detector_filter.py`.
 
 *Figure 10 — Avant le correctif 0008 : aucune boîte malgré une fumée visible.*
 
@@ -289,7 +289,7 @@ Le contrôle porte sur 15 images, avec le code de production (`SmokeDetector`, Y
 - **Raisonnement.** L'évaluation appelle Ultralytics directement ; l'API passe par `SmokeDetector`, qui filtrait la classe « smoke » alors qu'elle s'appelle « item » : aucune alerte ne serait jamais partie.
 - **Décision.** Correctif 0008 (`is_smoke()`, deux tests). Leçon : tester le chemin réellement utilisé en production.
 
-![Après correction : boîtes et scores](img/c08_predictions_fixed.png)
+> *Illustration après correctif :* voir [m2_test_predictions.png](../artifacts/m2_test_predictions.png) (cellule 10 de [02_m2_train_yolo_kaggle.ipynb](../notebooks/02_m2_train_yolo_kaggle.ipynb)).
 
 *Figure 11 — Après le correctif 0008 : mêmes images, boîtes et scores.*
 
@@ -343,7 +343,7 @@ Le contrôle porte sur 15 images, avec le code de production (`SmokeDetector`, Y
 - **Deux passes** : avec SAHI, et sans SAHI.
 - **12 321 images notées :** 81 images sans décalage dans leur nom sont écartées ; les 152 séquences sont toutes évaluées.
 
-![Journal de l'évaluation FIgLib : environ 620 ms par image avec SAHI](img/c10_figlib_eval_log.png)
+> *Source reproductible :* [m2_figlib_sahi.json](../artifacts/m2_figlib_sahi.json) et [m2_figlib_full_frame.json](../artifacts/m2_figlib_full_frame.json) générés par [03_m2_figlib_eval_kaggle.ipynb](../notebooks/03_m2_figlib_eval_kaggle.ipynb) (`python -m src.detection.figlib_eval`).
 
 *Figure 12 — Journal de l'évaluation FIgLib en cours (GPU T4).*
 
@@ -378,7 +378,7 @@ Le contrôle porte sur 15 images, avec le code de production (`SmokeDetector`, Y
 
 ⚠️ Ces règles ont été explorées **sur le test** : elles indiquent une direction pour M3/M4, pas un résultat. Elles seront réglées sur une validation FIgLib 2022–2023, puis mesurées une seule fois sur 2024–2026.
 
-![Courbes FIgLib : précision/rappel, séquences en fausse alerte, compromis délai / fausses alertes](img/c13_figlib_curves.png)
+![Courbes FIgLib : précision/rappel, séquences en fausse alerte, compromis délai / fausses alertes](../artifacts/m2_figlib_curves.png)
 
 *Figure 13 — Évaluation FIgLib 2024–2026, avec SAHI (bleu) et sur l'image entière (orange).*
 
@@ -1040,7 +1040,7 @@ Toutes partent de `best.pt`, avec 30 époques, `lr0 = 0.001` et le même `seed`.
 
 ### 13.13 Model cards et cas d'échec (16 décembre 2026)
 
-Les model cards de M2, de la version embarquée et de M3 v1 sont dans `model-cards/EmberWatch_model_cards.md`. Pour chaque modèle, elles donnent l'usage prévu, ce qui est hors usage, les données, les métriques, les limites, les licences et la manière de reproduire. Les cas d'échec ont été chiffrés en ventilant la **mesure unique** du test FIgLib 2024–2026, sans refaire aucun réglage :
+Les model cards de M2, de la version embarquée et de M3 sont dans [M2_M3_MODEL_CARDS.md](M2_M3_MODEL_CARDS.md). Pour chaque modèle, elles donnent l'usage prévu, ce qui est hors usage, les données, les métriques, les limites, les licences et la manière de reproduire. Les cas d'échec ont été chiffrés en ventilant la **mesure unique** du test FIgLib 2024–2026, sans refaire aucun réglage :
 
 | Condition (heure locale de Californie) | Séquences | Détectés | Fausse alerte | Délai médian |
 |---|---|---|---|---|
@@ -1296,7 +1296,7 @@ Les model cards de M2, de la version embarquée et de M3 v1 sont dans `model-car
 2. Faire valider par l'encadrant l'ajout de **Pyro-SDIS** (Pyronear : ≈ 33 600 images de tours en France, ≈ 28 100 avec fumée, Apache-2.0), pour un M2 v2 et un second test sur des tours.
 3. **M3** : la règle « k détections sur n images » est en place, M3 v1 (section 13.11) et M3 v2 régularisé (section 13.18) sont mesurés, sans gain. La règle d'alerte avec hystérésis est faite (section 13.12). Suite : un modèle temporel sur un backbone affiné sur la fumée.
 4. **Version embarquée** : faite (section 13.10), avec ONNX FP32. L'INT8 est à reprendre seulement si la vitesse devient nécessaire.
-5. **Model cards** : faites (section 13.13 et `model-cards/EmberWatch_model_cards.md`).
+5. **Model cards** : faites (section 13.13 et [M2_M3_MODEL_CARDS.md](M2_M3_MODEL_CARDS.md)).
 6. Fusionner la PR #1 dans `main`, et donner à Ghofrana les droits d'écriture pour `role-b`.
 
 **En attente :** la proposition faite à Ghofrana d'un **test commun 2024–2026** pour M2, M3 et M4, avec un découpage par incendie sur 2016–2023.

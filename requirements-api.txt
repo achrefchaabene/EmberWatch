@@ -1,10 +1,9 @@
-# Minimal runtime for the EmberWatch API (M2 detection + forecast endpoints), CPU only.
-# The full requirements.txt (TensorFlow, notebooks, training) is not needed to serve the API.
+# Minimal runtime for the EmberWatch API (M2 ONNX detection + forecast endpoints), CPU only.
+# PyTorch, Ultralytics, and SAHI are only needed when serving .pt checkpoints (optional fallback).
 fastapi
 uvicorn[standard]
 pydantic>=2
 python-multipart
 pillow
 numpy
-ultralytics
-sahi
+onnxruntime

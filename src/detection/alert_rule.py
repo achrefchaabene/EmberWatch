@@ -23,7 +23,9 @@ K = 2
 N = 3
 THR_OFF = 0.30
 OFF_MINUTES = 10.0
+MAX_GAP_MINUTES = 5.0
 FRAME_MINUTES = 1.0  # FIgLib / HPWREN cadence, used when a frame has no timestamp
+RULE_VERSION = "persistence_2of3_hysteresis_10m"
 
 
 def parse_time(timestamp: str | None) -> datetime | None:
@@ -55,34 +57,59 @@ class RuleDecision:
     active: bool  # alert state after this frame
     new_alert: bool  # rising edge: create an alert now
     ended: bool  # falling edge: the episode just closed
+    frame_gap: bool = False
+    degraded_reasons: list[str] = field(default_factory=list)
 
     def as_dict(self) -> dict:
+        """Serialize the per-frame rule decision for API responses."""
         return {
             "score": round(self.score, 4),
             "hit": self.hit,
             "active": self.active,
             "new_alert": self.new_alert,
             "ended": self.ended,
-            "rule": {"thr_on": THR_ON, "k": K, "n": N, "thr_off": THR_OFF, "off_minutes": OFF_MINUTES},
+            "frame_gap": self.frame_gap,
+            "degraded_reasons": list(self.degraded_reasons),
+            "rule": {
+                "version": RULE_VERSION,
+                "thr_on": THR_ON,
+                "k": K,
+                "n": N,
+                "thr_off": THR_OFF,
+                "off_minutes": OFF_MINUTES,
+                "max_gap_minutes": MAX_GAP_MINUTES,
+            },
         }
 
 
 class AlertRule:
     """Keeps one CameraState per camera_id and applies the retained rule frame by frame."""
 
-    def __init__(self) -> None:
+    model_version: str = RULE_VERSION
+
+    def __init__(self, max_gap_minutes: float = MAX_GAP_MINUTES) -> None:
+        self.max_gap_minutes = max_gap_minutes
         self.cameras: dict[str, CameraState] = {}
 
     def reset(self) -> None:
+        """Clear all per-camera state."""
         self.cameras.clear()
 
     def update(self, camera_id: str, score: float, timestamp: str | None = None) -> RuleDecision:
         """Feed the best smoke score of one frame (0 if no box). Frames must arrive in time order."""
         st = self.cameras.setdefault(camera_id, CameraState())
         now = parse_time(timestamp)
+        frame_gap = False
+        degraded_reasons: list[str] = []
+
         # Minutes since the previous frame of this camera (1 min if times are unknown).
         if now is not None and st.last_time is not None:
             step = max(0.0, (now - st.last_time).total_seconds() / 60.0)
+            if step > self.max_gap_minutes:
+                frame_gap = True
+                degraded_reasons.append("frame_gap")
+                # Expire stale hits so an old detection cannot combine with a single fresh hit.
+                st.recent.clear()
         else:
             step = FRAME_MINUTES
         if now is not None:
@@ -102,4 +129,12 @@ class AlertRule:
             if st.quiet_minutes >= OFF_MINUTES:
                 st.active, st.quiet_minutes, ended = False, 0.0, True
                 st.recent.clear()  # a new episode needs K fresh hits
-        return RuleDecision(score=score, hit=hit, active=st.active, new_alert=new_alert, ended=ended)
+        return RuleDecision(
+            score=score,
+            hit=hit,
+            active=st.active,
+            new_alert=new_alert,
+            ended=ended,
+            frame_gap=frame_gap,
+            degraded_reasons=degraded_reasons,
+        )
