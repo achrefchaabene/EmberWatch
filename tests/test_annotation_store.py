@@ -2836,9 +2836,21 @@ class TestAnnotationStore(unittest.TestCase):
             save_annotation,
         )
 
+        from datetime import timedelta
+
         session = self.register_test_session()
 
-        first = self.create_persistent_annotation(session)
+        # Utiliser une chronologie deterministe.
+        # Ne pas dependre de la resolution de l'horloge systeme.
+        session_time = datetime.fromisoformat(
+            session.created_at_utc.replace("Z", "+00:00")
+        )
+        first_time = session_time + timedelta(seconds=1)
+
+        first = self.create_persistent_annotation(
+            session,
+            annotated_at_utc=first_time.isoformat(),
+        )
 
         save_annotation(
             session,
@@ -2853,6 +2865,9 @@ class TestAnnotationStore(unittest.TestCase):
             category=NegativeCategory.FOG,
             notes="Correction: visible fog.",
             previous_annotation_id=first.annotation_id,
+            annotated_at_utc=(
+                first_time + timedelta(seconds=1)
+            ).isoformat(),
         )
 
         save_annotation(
@@ -3058,12 +3073,21 @@ class TestAnnotationStore(unittest.TestCase):
             save_annotation,
         )
 
+        from datetime import timedelta
+
         session = self.register_test_session()
+
+        # Garantir une chronologie independante de l'horloge systeme.
+        session_time = datetime.fromisoformat(
+            session.created_at_utc.replace("Z", "+00:00")
+        )
+        first_time = session_time + timedelta(seconds=1)
 
         # Refuser une premiere annotation avec un faux parent.
         invalid = self.create_persistent_annotation(
             session,
             previous_annotation_id="ann_" + "f" * 32,
+            annotated_at_utc=first_time.isoformat(),
         )
 
         with self.assertRaisesRegex(
@@ -3078,7 +3102,10 @@ class TestAnnotationStore(unittest.TestCase):
             )
 
         # Enregistrer deux revisions valides.
-        first = self.create_persistent_annotation(session)
+        first = self.create_persistent_annotation(
+            session,
+            annotated_at_utc=first_time.isoformat(),
+        )
 
         save_annotation(
             session,
@@ -3091,6 +3118,9 @@ class TestAnnotationStore(unittest.TestCase):
             session,
             category=NegativeCategory.FOG,
             previous_annotation_id=first.annotation_id,
+            annotated_at_utc=(
+                first_time + timedelta(seconds=1)
+            ).isoformat(),
         )
 
         save_annotation(
@@ -3104,6 +3134,9 @@ class TestAnnotationStore(unittest.TestCase):
         invalid = self.create_persistent_annotation(
             session,
             previous_annotation_id=first.annotation_id,
+            annotated_at_utc=(
+                first_time + timedelta(seconds=2)
+            ).isoformat(),
         )
 
         with self.assertRaisesRegex(
