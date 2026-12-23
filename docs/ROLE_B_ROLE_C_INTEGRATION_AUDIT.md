@@ -940,3 +940,215 @@ La PR #5 demeure en Draft.
 Statut :
 
 COLLECTIVE_REGRESSION_PASSED_FINAL_ACCEPTANCE_PENDING
+
+
+## 12. Final collective synchronization and regression - 2026-12-23
+
+### 12.1 Integration scope
+
+The collective integration branch was synchronized with
+`main` after the approval and merge of PR #6.
+
+| Item | Commit |
+|---|---|
+| Approved PR #6 | `28663a05b6e649195c55139fb190728074bdd044` |
+| Main after PR #6 merge | `bb92a80bf7be1709e31e663fdca6c5d25028d796` |
+| Previous collective head | `379ba9573ad46236ae5e4ae29f2150a1fcf3dc46` |
+| Collective main merge | `79aeaa7999ec19876c3eeb8bc332f3c9de5bc6fb` |
+| Original M4 Shadow commit | `e3f8bd729e8859c24bad9f68928e5820ee2e6674` |
+| Targeted Shadow cherry-pick | `7db2bb83baf214e158fe582a942153eda494e4ac` |
+| Final tested technical head | `541f5b7ad1a8f37c4771a2bc2c3e094118d98d2e` |
+
+The main merge matched the previously simulated tree:
+
+`4c47ff6241980092d172a97ebfe953412b654c71`
+
+No unresolved merge conflict remained.
+
+The M4 Shadow cherry-pick was restricted to the five original
+authorized files. All five committed blobs matched the source commit.
+
+The subsequent Role B M1 commits `b60fbf2`, `f2cc499`
+and `23a5714` were intentionally excluded from this collective scope.
+
+### 12.2 M2 timestamp and grid compatibility
+
+The approved PR #6 correction validates provided UTC timestamps
+before mutation of temporal alert state.
+
+The current 6 x 4 tile grid is distinguished from the historical
+Fairview grid. The original archived tile identifiers 62 and 63
+are preserved without retrospective reinterpretation.
+
+The original Fairview alert remains PENDING_CONFIRMATION.
+
+### 12.3 Collective artifact integrity
+
+The following integrity controls passed before and after regression:
+
+- Six original Fairview files preserved.
+- Original Role C handoff ZIP preserved.
+- Frozen M4 V2 model preserved.
+- Original Shadow feature extractor preserved.
+- Separate experimental M4 V3 delivery archive preserved.
+- Previously generated regression evidence preserved.
+
+Original Role C and M4 archives remain external delivery artifacts.
+
+### 12.4 First collective regression and corrective action
+
+The first complete regression on `7db2bb8` produced:
+
+- 1474 passed.
+- 1 failed.
+- 2 skipped.
+- 763 subtests passed.
+- Pytest exit code: 1.
+
+The failing test was:
+
+`tests/test_annotation_store.py::TestAnnotationStore::test_save_annotation_revision`
+
+The failure was caused by the strict revision chronology check
+rejecting a timestamp that was not newer than the previous revision.
+
+The synthetic test depended on successive calls to the system clock
+without explicitly guaranteeing increasing revision timestamps.
+The exact timestamps of the original failing execution were not
+recorded.
+
+A related parent-revision test presented the same timing dependency.
+
+Both test methods were made deterministic by constructing explicit
+UTC timestamps relative to session creation.
+
+The correction was restricted to:
+
+`tests/test_annotation_store.py`
+
+Production chronology, provenance, parent-revision and rollback
+protections were not weakened or modified.
+
+Correction commit:
+
+`541f5b7ad1a8f37c4771a2bc2c3e094118d98d2e`
+
+The final correction validation produced:
+
+- 10 successful repeated executions of the two corrected tests.
+- 4 explicit security and revision checks passed.
+- 386 targeted tests passed.
+- 268 targeted subtests passed.
+- Zero failures in the targeted regression.
+
+The original failed regression remains preserved as historical
+evidence and is not replaced by the corrected result.
+
+### 12.5 Final collective technical regression
+
+The complete pytest suite was executed on the exact technical commit:
+
+`541f5b7ad1a8f37c4771a2bc2c3e094118d98d2e`
+
+| Metric | Result |
+|---|---:|
+| Passed | 1475 |
+| Failed | 0 |
+| Skipped | 2 |
+| Warnings | 8 |
+| Subtests passed | 763 |
+| Pytest exit code | 0 |
+| Pytest execution time | 584.05 seconds |
+
+Result: PASS WITH DOCUMENTED ENVIRONMENTAL LIMITATIONS.
+
+This execution is distinct from the previous collective regression
+on `b28ea8f` and the first post-integration regression on `7db2bb8`.
+
+The targeted integration regression on `7db2bb8` also remains
+available separately: 75 passed and 33 subtests passed.
+
+### 12.6 Identified environmental limitations
+
+The two skipped tests in the final complete regression were:
+
+1. `tests/test_annotation_gui.py:1166`: local Tcl/Tk installation
+   incomplete; missing `ttk/combobox.tcl`.
+2. `tests/test_evaluate_subsets.py:75`: symbolic-link creation
+   unavailable on the Windows host, WinError 1314.
+
+The eight warnings were PendingDeprecationWarning messages
+related to Rasterio affine transformation operations.
+
+The skipped tests must not be reported as successfully executed.
+No skip was introduced by the deterministic revision correction.
+
+### 12.7 Scientific scope and operational safeguards
+
+The integrated M4 Shadow implementation remains experimental
+and isolated.
+
+Operational policy: PRESERVE_M2.
+
+The historical real-VAL pilot evaluated 13 eligible ROI:
+
+- M2: TP=11, FP=2, FN=0.
+- Experimental M2+M4 filtering: TP=10, FP=2, FN=1.
+
+No operational false-alarm reduction was demonstrated by this pilot.
+Automatic suppression of M2 alerts is not approved.
+
+The separate M4 V3 scientific pilot is completed locally but is
+not integrated into the collective branch. It does not demonstrate
+scientific superiority or operational false-alarm reduction.
+
+Fairview source bytes and original human-confirmation requirements
+remain preserved. The M5 Fairview handoff remains restricted to
+bearing-only interpretation, without an invented ground position.
+
+Forecast evidence remains historical replay, not a live operational
+forecast or field validation.
+
+Technical regression is not a substitute for real-weight M2
+acceptance, independent field validation, Docker build verification,
+or collective acceptance signatures.
+
+### 12.8 Regression evidence and SHA256 traceability
+
+The following reports are preserved externally in the delivery
+directory and are not committed to Git:
+
+- `collective_integrity_7db2bb8_20261223.json`
+  - SHA256: `c518d9beb554a0473619f856b996f0a81b939e95506ceefff293f877f8163330`
+- `collective_targeted_7db2bb8_20261223.json`
+  - SHA256: `43f91416f398dc6dbfcf4f5c83bca60e8f3bec6cf3cdc6dfb44aaf579c0ea2b4`
+- `collective_global_regression_7db2bb8_20261223.log`
+  - SHA256: `14083416c28c7a86f3c3e44b436da70b4b22b2a88878593f1bfe9c3259dc3a86`
+- `collective_global_regression_7db2bb8_20261223.json`
+  - SHA256: `7f86c60cce25ad52674aa79c42562f19a8eae93da2954b079f079c5b276c9ad4`
+- `collective_annotation_regression_ic_08_3c_20261223.log`
+  - SHA256: `fbb37620bbb1eca77f3a5c7baca497d2ef62d3ac4761fd7bd2051dc802f9e588`
+- `collective_annotation_regression_ic_08_3c_20261223.json`
+  - SHA256: `dc4f0552c912ed7d7c00ecee714079f0017b29eeb0312d7c9b90fa5ccdef5c21`
+- `collective_global_regression_541f5b7_20261223.log`
+  - SHA256: `1a71e229941a08dcf018c555c8be350a2b22d3695127cdc9c64c21af94e14839`
+- `collective_global_regression_541f5b7_20261223.json`
+  - SHA256: `f19089ec2785d44f4cad5b49e652e01637693465591c207991a957887d2bb418`
+
+
+### 12.9 Closure status
+
+- PR #6 merged into main: YES.
+- Collective branch synchronized with main: YES.
+- Authorized M4 Shadow integrated: YES.
+- Deterministic annotation test correction committed: YES.
+- Full regression on technical head 541f5b7: PASS.
+- Separate M4 V3 model integrated: NO.
+- Operational deployment approved: NO.
+- Real-weight M2 collective acceptance: PENDING.
+- Collective PV signature: PENDING.
+- Final collective PR publication and approval: PENDING.
+
+This update records the regression on the technical commit identified
+above. The documentation update itself is subsequent to that
+execution and requires its own final Git traceability.
