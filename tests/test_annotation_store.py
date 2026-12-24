@@ -861,7 +861,14 @@ class TestAnnotationStore(unittest.TestCase):
             "PRAGMA user_version"
         ).fetchone()[0]
 
-        self.assertEqual(version, STORE_VERSION)
+        from src.false_alarms.annotation_store import (
+            DATABASE_SCHEMA_VERSION,
+        )
+
+        # Distinguer le schema physique du contrat historique.
+        self.assertEqual(DATABASE_SCHEMA_VERSION, 2)
+        self.assertEqual(STORE_VERSION, 1)
+        self.assertEqual(version, DATABASE_SCHEMA_VERSION)
 
     def test_required_schema_tables(self):
         """Vérifier la présence des deux tables attendues."""
@@ -886,6 +893,7 @@ class TestAnnotationStore(unittest.TestCase):
             {
                 "annotation_sessions",
                 "annotations",
+                "session_conversion_bindings",
             },
         )
 
@@ -941,6 +949,10 @@ class TestAnnotationStore(unittest.TestCase):
                 "prevent_annotation_delete",
                 "prevent_session_update",
                 "prevent_session_delete",
+                "prevent_conversion_binding_update",
+                "prevent_conversion_binding_delete",
+                "prevent_synthetic_conversion_binding",
+                "prevent_retroactive_conversion_binding",
             },
         )
 
@@ -967,7 +979,15 @@ class TestAnnotationStore(unittest.TestCase):
             """
         ).fetchone()[0]
 
-        self.assertEqual(count, 10)
+        # 3 tables + 4 index + 8 triggers.
+        self.assertEqual(count, 15)
+
+        # Verifier que la version reste stable.
+        version = connection.execute(
+            "PRAGMA user_version"
+        ).fetchone()[0]
+
+        self.assertEqual(version, 2)
 
     def test_initial_database_is_empty(self):
         """Ne créer aucune annotation automatiquement."""
@@ -2530,7 +2550,15 @@ class TestAnnotationStore(unittest.TestCase):
         self.addCleanup(connection.close)
 
         rows = connection.execute(
-            "SELECT * FROM annotation_sessions"
+            """
+            SELECT
+                annotation_sessions.*,
+                session_conversion_bindings.conversion_report_sha256
+            FROM annotation_sessions
+            LEFT JOIN session_conversion_bindings
+                ON annotation_sessions.session_id
+                = session_conversion_bindings.session_id
+            """
         ).fetchall()
 
         self.assertEqual(len(rows), 1)
@@ -2572,7 +2600,15 @@ class TestAnnotationStore(unittest.TestCase):
         self.addCleanup(connection.close)
 
         rows = connection.execute(
-            "SELECT * FROM annotation_sessions"
+            """
+            SELECT
+                annotation_sessions.*,
+                session_conversion_bindings.conversion_report_sha256
+            FROM annotation_sessions
+            LEFT JOIN session_conversion_bindings
+                ON annotation_sessions.session_id
+                = session_conversion_bindings.session_id
+            """
         ).fetchall()
 
         self.assertEqual(len(rows), 1)
@@ -2681,7 +2717,15 @@ class TestAnnotationStore(unittest.TestCase):
         self.addCleanup(connection.close)
 
         rows = connection.execute(
-            "SELECT * FROM annotation_sessions"
+            """
+            SELECT
+                annotation_sessions.*,
+                session_conversion_bindings.conversion_report_sha256
+            FROM annotation_sessions
+            LEFT JOIN session_conversion_bindings
+                ON annotation_sessions.session_id
+                = session_conversion_bindings.session_id
+            """
         ).fetchall()
 
         self.assertEqual(len(rows), 1)
@@ -2792,9 +2836,21 @@ class TestAnnotationStore(unittest.TestCase):
             save_annotation,
         )
 
+        from datetime import timedelta
+
         session = self.register_test_session()
 
-        first = self.create_persistent_annotation(session)
+        # Utiliser une chronologie deterministe.
+        # Ne pas dependre de la resolution de l'horloge systeme.
+        session_time = datetime.fromisoformat(
+            session.created_at_utc.replace("Z", "+00:00")
+        )
+        first_time = session_time + timedelta(seconds=1)
+
+        first = self.create_persistent_annotation(
+            session,
+            annotated_at_utc=first_time.isoformat(),
+        )
 
         save_annotation(
             session,
@@ -2809,6 +2865,9 @@ class TestAnnotationStore(unittest.TestCase):
             category=NegativeCategory.FOG,
             notes="Correction: visible fog.",
             previous_annotation_id=first.annotation_id,
+            annotated_at_utc=(
+                first_time + timedelta(seconds=1)
+            ).isoformat(),
         )
 
         save_annotation(
@@ -3014,12 +3073,21 @@ class TestAnnotationStore(unittest.TestCase):
             save_annotation,
         )
 
+        from datetime import timedelta
+
         session = self.register_test_session()
+
+        # Garantir une chronologie independante de l'horloge systeme.
+        session_time = datetime.fromisoformat(
+            session.created_at_utc.replace("Z", "+00:00")
+        )
+        first_time = session_time + timedelta(seconds=1)
 
         # Refuser une premiere annotation avec un faux parent.
         invalid = self.create_persistent_annotation(
             session,
             previous_annotation_id="ann_" + "f" * 32,
+            annotated_at_utc=first_time.isoformat(),
         )
 
         with self.assertRaisesRegex(
@@ -3034,7 +3102,10 @@ class TestAnnotationStore(unittest.TestCase):
             )
 
         # Enregistrer deux revisions valides.
-        first = self.create_persistent_annotation(session)
+        first = self.create_persistent_annotation(
+            session,
+            annotated_at_utc=first_time.isoformat(),
+        )
 
         save_annotation(
             session,
@@ -3047,6 +3118,9 @@ class TestAnnotationStore(unittest.TestCase):
             session,
             category=NegativeCategory.FOG,
             previous_annotation_id=first.annotation_id,
+            annotated_at_utc=(
+                first_time + timedelta(seconds=1)
+            ).isoformat(),
         )
 
         save_annotation(
@@ -3060,6 +3134,9 @@ class TestAnnotationStore(unittest.TestCase):
         invalid = self.create_persistent_annotation(
             session,
             previous_annotation_id=first.annotation_id,
+            annotated_at_utc=(
+                first_time + timedelta(seconds=2)
+            ).isoformat(),
         )
 
         with self.assertRaisesRegex(
@@ -3333,6 +3410,33 @@ class TestAnnotationStore(unittest.TestCase):
             session,
             category=NegativeCategory.FOG,
             previous_annotation_id=first.annotation_id,
+        )
+
+        # Garantir une chronologie strictement croissante
+        # sans dependre de la vitesse d'execution du test.
+        from datetime import datetime, timedelta
+        from dataclasses import replace
+
+        first_time = datetime.fromisoformat(
+            first.annotated_at_utc.replace(
+                "Z", "+00:00"
+            )
+        )
+
+        second = replace(
+            second,
+            annotated_at_utc=(
+                first_time + timedelta(seconds=1)
+            ).isoformat(),
+        )
+
+        # Le test doit atteindre le COMMIT simule,
+        # et non echouer sur la chronologie.
+        self.assertGreater(
+            datetime.fromisoformat(
+                second.annotated_at_utc
+            ),
+            first_time,
         )
 
         original_connect = connect_annotation_store

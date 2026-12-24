@@ -297,14 +297,103 @@ def validate_verified_example(
 # 5. Verification de l'integrite de la ROI
 # =====================================================
 
+
+
+def validate_export_conversion_binding(
+    mining_run: LoadedMiningRun,
+    bound_run=None,
+) -> None:
+    """
+    Exiger la provenance pour tout export M2 reel.
+
+    Les sessions synthetiques restent exclues
+    du dataset d'entrainement.
+    """
+
+    from src.false_alarms.provenance_binding import (
+        BoundMiningRun,
+    )
+
+    if not isinstance(mining_run, LoadedMiningRun):
+        raise TypeError("Expected a LoadedMiningRun")
+
+    if mining_run.prediction_source == "synthetic":
+
+        if bound_run is not None:
+            raise ValueError(
+                "Synthetic export cannot bind M2 conversion"
+            )
+
+        return
+
+    if mining_run.prediction_source != "m2":
+        raise ValueError(
+            "Unsupported export prediction source"
+        )
+
+    if not isinstance(bound_run, BoundMiningRun):
+        raise ValueError(
+            "Verified M2 export requires a bound mining run"
+        )
+
+    if bound_run.mining_run != mining_run:
+        raise ValueError(
+            "Export mining provenance mismatch"
+        )
+
+
+def validate_example_conversion_binding(
+    example: VerifiedDatasetExample,
+    bound_run,
+):
+    """
+    Comparer un exemple a la reference de conversion.
+
+    Cette verification ne remplace pas la lecture
+    de l'historique SQLite par le pipeline complet.
+    """
+
+    from src.false_alarms.provenance_binding import (
+        BoundMiningRun,
+        require_bound_candidate,
+    )
+
+    validate_verified_example(example)
+
+    if not isinstance(bound_run, BoundMiningRun):
+        raise ValueError(
+            "Verified example requires conversion provenance"
+        )
+
+    binding = require_bound_candidate(
+        bound_run,
+        example.candidate,
+    )
+
+    if (
+        example.annotation.image_sha256
+        != binding.image_sha256
+    ):
+        raise ValueError(
+            "Verified example conversion image SHA256 mismatch"
+        )
+
+    return binding
+
+
 def extract_verified_example_roi(
     example: VerifiedDatasetExample,
     image_root: str | Path = DEFAULT_IMAGE_ROOT,
+    *,
+    bound_run=None,
 ):
     """Extraire une ROI liee a l'image examinee par l'humain."""
 
     # Valider l'exemple avant tout acces aux images.
-    validate_verified_example(example)
+    binding = validate_example_conversion_binding(
+        example,
+        bound_run,
+    )
 
     # Verifier que l'image originale correspond toujours
     # a celle utilisee pendant l'annotation humaine.
@@ -312,9 +401,8 @@ def extract_verified_example_roi(
         loaded=example.candidate,
         image_root=image_root,
         context_ratio=example.context_ratio,
-        expected_image_sha256=(
-            example.annotation.image_sha256
-        ),
+        # Utiliser la reference originale de conversion.
+        expected_image_sha256=binding.image_sha256,
     )
 
     # Verifier l'identite du candidat extrait.
@@ -366,6 +454,8 @@ def collect_verified_examples(
     session_id: str,
     database_path: str | Path,
     image_root: str | Path = DEFAULT_IMAGE_ROOT,
+    *,
+    bound_run=None,
 ) -> tuple[VerifiedDatasetExample, ...]:
     """Collecter les dernieres annotations admissibles."""
 
@@ -380,6 +470,12 @@ def collect_verified_examples(
             "Expected a LoadedMiningRun."
         )
 
+    # Verifier le run avant toute lecture de session.
+    validate_export_conversion_binding(
+        mining_run,
+        bound_run,
+    )
+
     # Charger les metadonnees persistantes.
     stored_session = load_stored_session(
         session_id=session_id,
@@ -393,6 +489,7 @@ def collect_verified_examples(
         mining_run=mining_run,
         database_path=database_path,
         image_root=image_root,
+        bound_run=bound_run,
     )
 
     # Exclure integralement les sessions synthetiques.
@@ -456,7 +553,10 @@ def collect_verified_examples(
         )
 
         # Revalider toutes les contraintes avant export.
-        validate_verified_example(example)
+        validate_example_conversion_binding(
+            example,
+            bound_run,
+        )
 
         examples.append(example)
 
@@ -491,6 +591,8 @@ def export_verified_example(
     example: VerifiedDatasetExample,
     output_dir: str | Path,
     image_root: str | Path = DEFAULT_IMAGE_ROOT,
+    *,
+    bound_run=None,
 ) -> dict:
     """Exporter la ROI, son contexte et leurs metadonnees."""
 
@@ -500,6 +602,7 @@ def export_verified_example(
     roi = extract_verified_example_roi(
         example=example,
         image_root=image_root,
+        bound_run=bound_run,
     )
 
     output_dir = Path(output_dir)
@@ -1276,8 +1379,16 @@ def consolidate_verified_sessions(
     session_ids: list[str],
     database_path: str | Path,
     image_root: str | Path = DEFAULT_IMAGE_ROOT,
+    *,
+    bound_run=None,
 ) -> tuple[VerifiedDatasetExample, ...]:
     """Consolider les exemples issus de plusieurs sessions."""
+
+    # Verifier la provenance de toutes les sessions.
+    validate_export_conversion_binding(
+        mining_run,
+        bound_run,
+    )
 
     # Exiger une liste non vide de sessions.
     if not isinstance(session_ids, list):
@@ -1309,6 +1420,7 @@ def consolidate_verified_sessions(
             session_id=session_id,
             database_path=database_path,
             image_root=image_root,
+            bound_run=bound_run,
         )
 
         for example in examples:
@@ -1455,6 +1567,8 @@ def export_verified_dataset(
     database_path: str | Path,
     output_dir: str | Path = DEFAULT_VERIFIED_DATASET_DIR,
     image_root: str | Path = DEFAULT_IMAGE_ROOT,
+    *,
+    bound_run=None,
 ) -> dict:
     """Construire et publier un dataset humain verifie."""
 
@@ -1471,6 +1585,13 @@ def export_verified_dataset(
         raise TypeError(
             "Expected a LoadedMiningRun."
         )
+
+    # Refuser un export M2 sans provenance avant
+    # toute creation de fichier ou de repertoire.
+    validate_export_conversion_binding(
+        mining_run,
+        bound_run,
+    )
 
     # Preparer le chemin sans suivre les liens symboliques.
     output_dir = Path(output_dir).absolute()
@@ -1498,6 +1619,7 @@ def export_verified_dataset(
         session_ids=session_ids,
         database_path=database_path,
         image_root=image_root,
+        bound_run=bound_run,
     )
 
     # Creer le repertoire parent si necessaire.
@@ -1545,6 +1667,7 @@ def export_verified_dataset(
                 example=example,
                 output_dir=staging_dir,
                 image_root=image_root,
+                bound_run=bound_run,
             )
 
             if example.split == DatasetSplit.TRAIN:
@@ -1608,6 +1731,18 @@ def export_verified_dataset(
                 mining_run.predictions_sha256
             ),
         }
+
+        # Conserver la reference de conversion sans
+        # modifier le format historique du manifeste CSV.
+        report["source_run"]["conversion_report_sha256"] = (
+            bound_run.conversion_report_sha256
+            if bound_run is not None
+            else None
+        )
+
+        report["conversion_binding_verified"] = (
+            bound_run is not None
+        )
 
         # Distinguer un export vide d'un dataset exploitable.
         report["export_status"] = (

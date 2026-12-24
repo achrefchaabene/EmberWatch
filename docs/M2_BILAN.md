@@ -1156,7 +1156,7 @@ Les model cards de M2, de la version embarquée et de M3 sont dans [M2_M3_MODEL_
 2. **Classement visuel.** Le notebook Kaggle `emberwatch-m2-error-analysis-sheets` (CPU, 2 min) dessine une planche par erreur, soit 48 planches :
    - pour les fausses alertes, l'image sans fumée au score le plus haut, avec la boîte et un zoom ;
    - pour les feux manqués, les images à +5, +15 et +30 min, et l'image au meilleur score.
-   
+
    Chaque planche a été regardée et rangée dans une seule cause.
 
 ![Exemples d'erreurs de M2 sur le test FIgLib 2024–2026](figures/m2_erreurs_exemples.png)
